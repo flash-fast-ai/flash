@@ -6,9 +6,9 @@
 <title>FLASH language</title>
 <meta name="claude:search" content="Home page of FLASH, a compiled programming language for AI agents. Shows real programs, a race that replays measured run times against Blood, C and Python, token counts, the video a fresh AI made with it, and how to give the language to any AI tool. Bold flash-yellow page with a large lightning bolt. Also: programming language website, landing page.">
 <meta name="description" content="Short like a script, native speed. One program can test a web page, drive a phone, serve an MCP tool or make a narrated 3D video.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://zackion-ai.github.io/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://flash-fast-ai.github.io/">
 <meta property="og:title" content="FLASH: the small, fast language for AI agents"><meta property="og:description" content="Short like a script, native speed. One program can test a web page, drive a phone, serve an MCP tool or make a narrated 3D video.">
-<meta property="og:image" content="https://zackion-ai.github.io/flash.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://flash-fast-ai.github.io/flash.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffdf00'/%3E%3Cpath d='M19 3 7 18h8l-3 11 13-16h-8l5-10z' fill='%23141310'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -51,14 +51,14 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflo
 video{width:100%;display:block;background:#000}
 dl{margin:0;display:grid;gap:20px}dt{font-weight:600;font-size:19px}dd{margin:2px 0 0}
 ul.plain{margin:14px 0 0;padding-left:20px;display:grid;gap:8px}
-.cmd{display:flex;gap:10px;align-items:stretch;margin-top:12px}.cmd pre{flex:1;background:var(--ink);color:#fff;padding:13px 16px}.cmd .btn{background:#fff;color:var(--ink);border:2px solid var(--ink)}.cmd .btn:hover{background:var(--soft)}
+.cmd{display:flex;gap:10px;align-items:stretch;margin-top:12px}.cmd.say pre{white-space:pre-wrap;overflow-wrap:anywhere}.steps{align-content:start;list-style:none;margin:30px 0 0;padding:0;display:grid;gap:34px}.steps p{margin-top:4px}.tag{font-weight:600;margin:0 0 -6px!important;font-size:16px!important}.cmd pre{flex:1;background:var(--ink);color:#fff;padding:13px 16px}.cmd .btn{background:#fff;color:var(--ink);border:2px solid var(--ink)}.cmd .btn:hover{background:var(--soft)}
 footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
 @media(max-width:820px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}.hero>svg{opacity:.55;width:110vw}.pair figure+figure{margin-top:4px}}
 @media(max-width:480px){.lane{grid-template-columns:62px minmax(0,1fr) 78px;gap:8px}.bars>div{grid-template-columns:minmax(0,1fr)}.code{padding:16px}pre{font-size:13px}}
 </style>
 </head>
 <body>
-<nav><b>FLASH</b><a href="#examples">Examples</a><a href="#speed">Speed</a><a href="#film">Video</a><a href="#ai">For your AI</a><a href="#start">Start</a><a href="https://github.com/Zackion-AI/flash">GitHub</a></nav>
+<nav><b>FLASH</b><a href="#start">How to use</a><a href="#examples">Examples</a><a href="#speed">Speed</a><a href="#film">Video</a><a href="#ai">Skill</a><a href="https://github.com/flash-fast-ai/flash">GitHub</a></nav>
 
 <header class="band yellow hero">
 <svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -69,7 +69,9 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
 <div class="in"><div>
 <h1>The small, fast language for AI agents</h1>
 <p>FLASH programs are short like scripts and run as native code. One program can test a web page, drive a phone, serve an MCP tool, work through data or make a narrated 3D video.</p>
-<a class="btn" href="#start">Get started</a>
+<p class="tag">Paste this into your AI coding agent</p>
+<div class="cmd say"><pre>Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill.</pre><button class="btn" data-copy="Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill." id="c0">Copy</button></div>
+<p class="note" style="font-size:16px;margin-bottom:0"><a href="#start">Or set it up yourself</a></p>
 </div>
 <pre class="code"><code><i># The three best customers, from a JSON file</i>
 <b>mut</b> totals = [:]
@@ -79,6 +81,41 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
 <b>for</b> n <b>in</b> totals.keys().sorted(n => -totals[n])[..3] =>
     print(<em>"{n}: {totals[n]:.2f}"</em>)</code></pre>
 </div></header>
+
+<section class="band" id="start"><div class="in">
+<h2>How to use it</h2>
+<div class="two">
+<ol class="steps">
+<li><h3>1. Let your AI set it up</h3><p>Paste this into Claude Code, Codex, Cursor or another agent that can run commands. It installs FLASH and learns the language from the skill.</p>
+<div class="cmd say"><pre>Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill.</pre><button class="btn" data-copy="Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill." id="c4">Copy</button></div></li>
+<li><h3>Or do it yourself in a terminal</h3>
+<div class="cmd"><pre>git clone https://github.com/flash-fast-ai/flash
+cd flash
+cargo install --path cli
+flash skill install
+flash run examples/hello.fl</pre><button class="btn" data-copy="git clone https://github.com/flash-fast-ai/flash
+cd flash
+cargo install --path cli
+flash skill install
+flash run examples/hello.fl" id="c5">Copy</button></div></li>
+</ol>
+<ol class="steps">
+<li><h3>2. Ask for what you want</h3><p>Say it in your own words, and name FLASH. For example:</p>
+<ul class="plain">
+<li>“Use FLASH to test the sign-in page at localhost:3000 and take a picture.”</li>
+<li>“Use FLASH to open my app in the Android emulator and check every tab.”</li>
+<li>“Use FLASH to add up the sales in orders.json for each customer.”</li>
+<li>“Use FLASH to make a 20 second 3D video about Mars, with a voice.”</li>
+</ul></li>
+<li><h3>What you need</h3>
+<ul class="plain">
+<li>A Mac with Apple silicon, or Linux.</li>
+<li><a href="https://rustup.rs">Rust</a> 1.85 or newer, and clang (on a Mac: <code>xcode-select --install</code>).</li>
+<li>For web pages and videos: Chrome or a browser like it. Videos also need <code>ffmpeg</code>.</li>
+<li>For phones: the Android SDK, or Xcode for iOS.</li>
+</ul></li>
+</ol>
+</div></div></section>
 
 <section class="band dark" id="film"><div class="in">
 <h2>Made by FLASH, from one file</h2>
@@ -122,30 +159,27 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
 </dl></div></section>
 
 <section class="band yellow" id="ai"><div class="in two">
-<div><h2>Give it to any AI</h2>
-<p class="lead">The whole language fits in a short guide that ships inside the program. One command puts it where Claude, Codex, Cursor, Gemini and Copilot look for skills.</p>
-<div class="big" id="guide"></div></div>
+<div><h2>The skill teaches your AI</h2>
+<p class="lead">No AI knows FLASH yet. The skill is a short guide to the whole language that comes with it. Your AI reads it once in a session and can then write FLASH programs.</p>
+<div class="big" id="guide"></div>
+<p class="note">Four more pages are read only when a job needs them: <code>screens</code> for web pages and phones, <code>video</code>, <code>mcp</code> and <code>more</code>. <a href="https://github.com/flash-fast-ai/flash/blob/HEAD/skills/flash/SKILL.md">Read the skill</a>.</p></div>
 <div>
-<h3>As a skill</h3><div class="cmd"><pre>flash skill install</pre><button class="btn" data-copy="flash skill install" id="c1">Copy</button></div>
-<h3 style="margin-top:26px">As an MCP server</h3><div class="cmd"><pre>claude mcp add flash -- flash mcp</pre><button class="btn" data-copy="claude mcp add flash -- flash mcp" id="c2">Copy</button></div>
-<h3 style="margin-top:26px">For an AI with neither</h3><div class="cmd"><pre>flash skill</pre><button class="btn" data-copy="flash skill" id="c3">Copy</button></div>
-<p class="note">Prints the guide, to paste into any chat. When a program has a mistake, <code>flash fix</code> repairs what it can, including habits from Python and JavaScript.</p>
+<h3>Install the skill</h3><p>For Claude, Codex, Cursor, Gemini and Copilot. Then start a new session, so your AI finds it.</p><div class="cmd"><pre>flash skill install</pre><button class="btn" data-copy="flash skill install" id="c1">Copy</button></div>
+<h3 style="margin-top:26px">Only for one project</h3><p>Give the name of its folder.</p><div class="cmd"><pre>flash skill install my-project</pre><button class="btn" data-copy="flash skill install my-project" id="c6">Copy</button></div>
+<h3 style="margin-top:26px">As an MCP server</h3><p>This example is for Claude Code.</p><div class="cmd"><pre>claude mcp add flash -- flash mcp</pre><button class="btn" data-copy="claude mcp add flash -- flash mcp" id="c2">Copy</button></div>
+<h3 style="margin-top:26px">For any other chat</h3><p>This prints the skill. Paste it into the chat.</p><div class="cmd"><pre>flash skill</pre><button class="btn" data-copy="flash skill" id="c3">Copy</button></div>
+<p class="note">When a program has a mistake, <code>flash fix</code> repairs what it can, including habits from Python and JavaScript.</p>
 </div></div></section>
 
-<section class="band"><div class="in two">
+<section class="band"><div class="in">
 <div><h2>What it cannot do yet</h2>
 <ul class="plain">
+<li>Version 0.2 is early and is built from source.</li>
 <li>No threads, enums, <code>match</code> or programs of several files.</li>
 <li>No compression, image formats or WebAssembly. Blood has these.</li>
 <li>Tested on macOS with Apple silicon and on Linux. Not on Windows, and not on physical phones.</li>
 <li>Every AI already knows Python. FLASH has to be read first, once in a session.</li>
 </ul></div>
-<div id="start"><h2>Start</h2>
-<p class="lead">Version 0.2 is early and is built from source with Rust and clang. <a href="https://github.com/Zackion-AI/flash">See it on GitHub</a>.</p>
-<div class="cmd"><pre>git clone https://github.com/Zackion-AI/flash
-cd flash
-cargo install --path cli
-flash run examples/hello.fl</pre></div></div>
 </div></section>
 <footer class="band dark" style="padding-block:28px"><b>FLASH 0.2</b><span>Apache-2.0 with the LLVM exception</span><span id="date"></span></footer>
 
