@@ -9,7 +9,7 @@ let rows = read("benchmarks/agent/RESULTS.md")!.lines()
 let six = rows.first(l => l.starts_with("| the six in Blood"))!.split("|").map(c => c.trim())
 
 mut v = video.new(1920, 1080)
-v.voice = "Samantha"
+v.voice = "website/narration/"
 v.music = "calm"
 
 let kit = "const tokens = [{six[2]}, {six[3]}, {six[4]}];" + """
@@ -42,6 +42,13 @@ const sparks = (at, since, seed, n = 40) => {
       size: 0.05 * (1 - since / 1.5), color: "#ffd23c", glow: 1, shadow: false});
   }
 };
+// Stars that rush past, `k` from 0 to 1 for how strong.
+const rush = (k, speed = 60) => { if (k > 0) for (let i = 0; i < 160; i++) {
+  const a = rand(i) * 2 * PI, r = 1.2 + rand(i + 0.3) * 9, z = 8 - ((rand(i + 0.6) * 60 - t * speed) % 60 + 60) % 60;
+  line([[r * cos(a), r * sin(a), z], [r * cos(a), r * sin(a), z - 5 * k]], {color: i % 4 ? "#bcd4ff" : "#ffd83a", width: 2.4, alpha: k * 0.9, glow: 2, fade: 1});
+} };
+// How hard something that happens at `h` still shakes.
+const after = (h, long = 0.5) => t < h ? 0 : max(0, 1 - (t - h) / long);
 background("#05070f", "#010208"); stars();
 """
 
@@ -49,6 +56,9 @@ background("#05070f", "#010208"); stars();
 v.scene("This is FLASH. One small language for everything your AI does.", kit + """
 const hit = [0.7, 1.0, 1.3, 1.6, 1.9], X = [-2.9, -1.5, 0.05, 1.6, 3.12];
 fly(t, [[0, [-5.5, -1.1, 7.5], [0, 0.5, 0], 44], [2.0, [-2.2, 0.1, 9.6], [0, 0.35, 0], 42], [d, [2.6, 1.3, 10.4], [0, 0.1, 0], 40]]);
+hit.forEach((h, i) => { wave([X[i], 0.4, 0], (t - h) * 9, 1.1 * after(h, 0.55)); sound("zap", h - 0.04, {pan: X[i] / 4, volume: 0.8}); sound("boom", h, {pan: X[i] / 6, volume: i == 4 ? 1 : 0.4}); });
+shake(max(...hit.map((h, i) => after(h, i == 4 ? 0.9 : 0.35) ** 2 * (i == 4 ? 1.5 : 0.8))));
+sound("whoosh", d - 0.75);
 const flash = max(...hit.map(h => t < h ? 0 : max(0, 1 - (t - h) * 3)));
 lamp(-7, 5, 9);
 ball({paint: "earth", at: [0, -9.4, -4], size: 15.5, turn: [0.5, 2.3 + t * 0.04, -0.4], air: "#4a90ff", shine: 0.05, shadow: false});
@@ -64,7 +74,11 @@ hit.forEach((h, i) => {
 });
 if (t > 2.6) for (let i = 0; i < 4; i++) if (rand(floor(t * 4) * 9 + i) > 0.45)
   bolt([X[i] + 0.4, 0.2 + rand(floor(t * 4) + i), 0.3], [X[i + 1] - 0.3, 0.7, 0.3], i + 20, {width: 2.2, wild: 0.45, arms: 0});
-film({exposure: 1 + flash * 0.5, bloom: 1.3, vignette: 0.35});
+sparks([0.1, 0.3, 0.4], t - hit[4], 77, 110);
+// Shooting stars.
+[[2.7, -9, 7, 1], [3.6, 4, 8.5, 2], [4.3, -4, 9, 3]].forEach(([from, x, y, n]) => { const k = (t - from) / 0.6; if (k > 0 && k < 1)
+  line([[x + k * 11 - 3.4, y - k * 4 + 1.2, -14], [x + k * 11, y - k * 4, -14]], {color: "#dce9ff", width: 4, glow: 3, alpha: sin(k * PI), fade: 1}); });
+film({exposure: 1 + flash * 0.6, bloom: 1.35, vignette: 0.4, fringe: 0.4 + flash * 2.2, rays: [13, 5.2, -34], shine: 0.9});
 """)
 
 # 2. Along the rings of Saturn.
@@ -79,7 +93,16 @@ for (let i = 0; i < 70; i++) {
   ball({paint: "ice", at: [p[0], p[1] - p[0] * -tilt + (rand(i + 400) - 0.5) * 0.35, p[2]], size: 0.04 + rand(i + 300) ** 4 * 0.3, turn: [t * 0.7 + i, i, 0], shadow: false});
 }
 ball({paint: "moon", at: [-9, 3.2, -9], size: 1.3, turn: [0, t * 0.1, 0], shadow: false});
-film({aperture: 0.03, bloom: 1.2, vignette: 0.35});
+// A comet comes in from behind and leaves past the camera.
+const way = k => [mix(12, -5.2, k), mix(1.6, 3.1, k) + sin(k * PI) * 1.5, mix(-16, 3.6, k)], c = clamp((t - 0.2) / (d - 0.4), 0, 1.2);
+if (c > 0) {
+  const head = way(c), tail = []; for (let i = 0; i <= 24; i++) tail.push(way(c - 0.34 * (1 - i / 24)));
+  ball({at: head, size: 0.3, color: "#bfe4ff", glow: 1, halo: 9, shadow: false});
+  for (const [w, a, color] of [[44, 0.2, "#4aa8ff"], [18, 0.45, "#8fd0ff"], [6, 1, "#ffffff"]]) line(tail, {color, width: w, alpha: a, glow: 2, fade: 1});
+  for (let i = 0; i < 46; i++) { const b = rand(i + 900) * 0.24, q = way(c - b); ball({at: q.map((v, j) => v + (rand(i * 3 + j) - 0.5) * b * 5), size: 0.05 * (1 - b * 3), color: "#cfeaff", glow: 1, shadow: false}); }
+}
+sound("whoosh", 1.9, {pan: -0.5}); sound("whoosh", 3.0, {pan: 0.6, volume: 1.1}); sound("whoosh", d - 0.7, {volume: 0.7});
+film({aperture: 0.03, bloom: 1.3, vignette: 0.4, fringe: 0.35});
 """)
 
 # 3. A web page and two phones.
@@ -127,7 +150,23 @@ box({at: [-1.3, 0.05 + sin(t) * 0.04, 0], turn: [0, 0.2, 0], size: [4.6, 2.88, 0
 const up = pop(t, said[1] - 0.3, said[1] + 0.6, 0, 1), up2 = pop(t, said[1] + 0.1, said[1] + 1, 0, 1);
 if (t > said[1] - 0.3) box({at: [2.3, -4 + 4.05 * up + sin(t + 1) * 0.04, 0.7], turn: [0, -0.25, 0], size: [1.35, 2.7, 0.13], paint: "ios" + m, shine: 0.3});
 if (t > said[1] + 0.1) box({at: [3.95, -4 + 4.05 * up2 + sin(t + 2) * 0.04, 0.2], turn: [0, -0.4, 0], size: [1.35, 2.7, 0.13], paint: "and" + m, shine: 0.3});
-film({bloom: 0.7, vignette: 0.3});
+// Letters, the button, then paper in the air for the welcome.
+const won = 0.7 + 7 / 3.4, all = said[1] + 4 / 3.4;
+for (let i = 1; i < 7; i++) sound("tap", 0.7 + i / 3.4, {pan: -0.4, volume: i == 6 ? 0.9 : 0.5});
+for (let i = 0; i < 5; i++) sound("tap", said[1] + i / 3.4 + 0.12, {pan: 0.6, volume: 0.45});
+sound("whoosh", said[1] - 0.6, {pan: 0.5, volume: 0.7}); sound("whoosh", said[1] - 0.2, {pan: 0.8, volume: 0.6});
+sound("ding", won, {volume: 0.8, pan: -0.3}); sound("rise", d - 1.5, {volume: 0.6});
+const party = (at, since, seed, n) => { if (since > 0 && since < 2.6) for (let i = 0; i < n; i++) {
+  const q = j => rand(seed * 500 + i * 7 + j), a = q(0) * 2 * PI, s = 0.8 + q(1) * 2.6, slow = 1 - exp(-since * 2.4);
+  box({at: [at[0] + cos(a) * s * slow, at[1] + (0.7 + q(2) * 1.9) * slow - 0.42 * since * since, at[2] + 0.4 + abs(sin(a)) * s * slow * 0.6], turn: [since * (4 + q(3) * 8), since * (3 + q(4) * 7), i],
+    size: [0.09, 0.05, 0.008], color: ["#ffcf00", "#e5261f", "#28b463", "#2f7fe0", "#ffffff"][i % 5], glow: 0.35, shadow: false});
+} };
+party([-1.3, 0.3, 0.1], t - won, 1, 90); party([3.1, 0.6, 0.6], t - all, 2, 70);
+wave([-1.3, 0.2, 0.1], (t - won) * 6, 0.8 * after(won, 0.6));
+// A light runs over the glass.
+const beam = -4.6 + ((t * 2.6) % 9); line([[beam, -1.72, 2.2], [beam + 1.6, -1.72, 2.2]], {color: "#ffd83a", width: 5, glow: 3, alpha: 0.7, fade: 1});
+line([[-beam, -1.72, 1.2], [-beam - 1.6, -1.72, 1.2]], {color: "#5aa9ff", width: 4, glow: 3, alpha: 0.6, fade: 1});
+film({bloom: 0.9, vignette: 0.35, fringe: 0.35, exposure: 1 + 0.35 * after(won, 0.35)});
 """, 5.0)
 
 # 4. Tokens as towers.
@@ -136,6 +175,10 @@ lamp(-5, 8, 8);
 background("#2a1d02", "#050506");
 floor3d({y: 0, color: "#0d0b06", shine: 0.35});
 fly(t, [[0, [-4.6, 0.7, 4.4], [-2.2, 0.8, 0], 42], [said[2], [-2.4, 1.3, 6.6], [-0.9, 1.1, 0], 42], [said[3] + 0.4, [0.6, 1.7, 9.8], [0.1, 1.95, 0], 42], [d, [2.4, 2.1, 9.6], [0.1, 1.95, 0], 42]]);
+const land = [1.0, said[2] + 0.75, said[3] + 0.65];
+sound("zap", 0.3, {pan: -0.4, volume: 0.9}); land.forEach((h, i) => { sound("boom", h, {pan: (i - 1) * 0.5, volume: [0.5, 0.45, 0.9][i]}); sound("whoosh", h - 0.8, {pan: (i - 1) * 0.6, volume: 0.6}); });
+shake(max(0.7 * after(0.3, 0.5), after(land[0], 0.4) ** 2 * 0.6, after(land[1], 0.4) ** 2 * 0.6, after(land[2], 0.8) ** 2 * 1.6));
+land.forEach((h, i) => wave([(i - 1) * 2.7, 0.2, 0], (t - h) * 8, [0.8, 0.7, 1.4][i] * after(h, 0.6)));
 ["FLASH", "Python", "Blood"].forEach((name, i) => {
   const from = [0.3, said[2], said[3] - 0.2][i], k = ease(t, from, from + 1), h = max(0.02, tokens[i] / 1426 * 4 * k), x = (i - 1) * 2.7;
   if (t < from) return;
@@ -146,25 +189,37 @@ fly(t, [[0, [-4.6, 0.7, 4.4], [-2.2, 0.8, 0], 42], [said[2], [-2.4, 1.3, 6.6], [
   title(name, {...low, size: 0.052, weight: 700, alpha: k * 2, color: i ? "#e8e4d8" : "#ffd83a"});
 });
 if (t < 1.6) bolt([-3.4, 7, -1], [-2.7, max(0.05, tokens[0] / 1426 * 4 * ease(t, 0.3, 1.3)), 0], 3, {width: 5, wild: 1.1, alpha: 1 - ease(t, 1.2, 1.6)});
-sparks([-2.7, 1.1, 0.4], t - 1.0, 9, 50);
+sparks([-2.7, 1.1, 0.4], t - 1.0, 9, 70); sparks([0, 1.5, 0.4], t - land[1], 10, 50); sparks([2.7, 4, 0.4], t - land[2], 11, 90);
+// Rings run over the floor from where a tower stands.
+land.forEach((h, i) => { const k = (t - h) / 0.9; if (k > 0 && k < 1) orbit(0.8 + k * 5, {at: [(i - 1) * 2.7, 0.03, 0], color: ["#ffd23c", "#5aa9ff", "#ff5a6a"][i], width: 5, glow: 3, alpha: (1 - k) ** 2}); });
+// Embers.
+for (let i = 0; i < 60; i++) { const y = (rand(i) * 6 + t * (0.3 + rand(i + 0.5) * 0.6)) % 6; ball({at: [(rand(i + 0.2) - 0.5) * 14 + sin(t + i) * 0.2, y, (rand(i + 0.7) - 0.5) * 7 - 1], size: 0.02 + rand(i + 0.9) * 0.03, color: "#ffb03c", glow: 1, shadow: false}); }
 title("tokens for the same six programs", {x: 0.5, y: 0.93, size: 0.036, weight: 600, color: "#e9dfb8", alpha: ease(t, 0.4, 1)});
-film({bloom: 1, vignette: 0.4});
+film({bloom: 1.1, vignette: 0.45, fringe: 0.4 + after(land[2], 0.5) * 1.6, exposure: 1 + 0.3 * after(land[2], 0.3)});
 """)
 
-# 5. The end.
+# 5. The end: through the stars, and the name lands in front of the sun.
 v.scene("Write less. Run fast. FLASH.", kit + """
 lamp(-7, 6, 10);
-fly(t, [[0, [0, 0.4, 5.2], [0, 0.3, 0], 46], [d, [0, 0.9, 11.6], [0, -0.15, 0], 42]]);
-ball({at: [0, 1.2, -26], size: 7, paint: "sun", glow: 1, halo: 4.5, turn: [0, t * 0.1, 0], color: "#ffa632"});
-text3d("FLASH", {at: [0, 0.6, 0], size: 2.1, depth: 0.45, ...GOLD, glow: 0.12});
+const come = 0.75, last = said[2] + 0.1, into = clamp(t / come), beat = max(after(come, 0.7), after(last, 0.9));
+fly(t, [[0, [0, 0.4, 7.4], [0, 0.35, 0], 62], [come, [0, 0.4, 7.2], [0, 0.35, 0], 46], [last, [0.5, 0.6, 9.4], [0, 0.0, 0], 42], [d, [-0.4, 0.8, 11], [0, -0.1, 0], 42]]);
+shake(after(come, 0.6) ** 2 * 1.8 + after(last, 0.9) ** 2 * 2);
+rush(1 - ease(t, come - 0.15, come + 0.35));
+ball({at: [0, 1.0, -26], size: 7 * ease(t, 0.2, come + 0.2, 0.3, 1), paint: "sun", glow: 1, halo: 4.5, turn: [0, t * 0.1, 0], color: "#ffa632"});
+text3d("FLASH", {at: [0, 0.6, mix(-60, 0, into * into * into)], turn: [0, 0, (1 - into) * 0.5], size: 2.1, depth: 0.45, ...GOLD, glow: 0.1 + 0.8 * beat});
+wave([0, 0.6, 0], (t - come) * 11, 1.6 * after(come, 0.6)); wave([0, 0.6, 0], (t - last) * 11, 2 * after(last, 0.7)); wave([0, 0.6, 0], (t - last - 0.14) * 11, 1.2 * after(last + 0.14, 0.7));
+sparks([0, 0.4, 0.5], t - come, 31, 150); for (const x of [-3, -1.5, 0, 1.5, 3]) sparks([x, 0.4, 0.5], t - last, 40 + x * 2, 50);
 for (let i = 0; i < 5; i++) {
-  const s = i % 2 ? 1 : -1, on = rand(floor(t * 5) * 7 + i) > 0.4;
-  if (on) bolt([s * (5 + rand(i) * 3), 4 - i * 1.2, -2], [s * (1 + i * 0.55), 0.6, 0], i + 40, {width: 3.4, wild: 1.1});
+  const s = i % 2 ? 1 : -1, on = t > come && (t > last && t < last + 0.7 || rand(floor(t * 5) * 7 + i) > 0.45);
+  if (on) bolt([s * (5 + rand(i) * 3), 5 - i * 1.2, -2], [s * (1 + i * 0.55), 0.6, 0], i + 40, {width: t > last && t < last + 0.7 ? 6 : 3.2, wild: 1.3});
 }
-title("Write less.", {x: 0.37, y: 0.74, size: 0.075, weight: 800, alpha: ease(t, 0.2, 0.6)});
-title("Run fast.", {x: 0.63, y: 0.74, size: 0.075, weight: 800, color: "#ffd83a", alpha: ease(t, said[1], said[1] + 0.4)});
-film({bloom: 1.4, vignette: 0.35, exposure: 1 + max(0, 0.6 - t)});
-""", 5.0)
+for (let i = 0; i < 70; i++) { const y = (rand(i) * 8 + t * (0.4 + rand(i + 0.5))) % 8 - 3; ball({at: [(rand(i + 0.2) - 0.5) * 15 + sin(t * 1.3 + i) * 0.25, y, (rand(i + 0.7) - 0.5) * 6], size: 0.02 + rand(i + 0.9) * 0.035, color: "#ffb03c", glow: 1, shadow: false}); }
+sound("whoosh", 0, {volume: 1.1}); sound("boom", come, {volume: 1}); sound("zap", come, {volume: 0.6}); sound("zap", said[1] - 0.05, {volume: 0.35, pan: 0.5});
+sound("boom", last, {volume: 1.2}); sound("zap", last - 0.03, {volume: 0.9}); sound("zap", last + 0.2, {volume: 0.5, pan: -0.6});
+title("Write less.", {x: 0.37, y: 0.76, size: 0.075 * pop(t, said[0] + 0.45, said[0] + 0.85, 1.5, 1), weight: 800, alpha: ease(t, said[0] + 0.45, said[0] + 0.65)});
+title("Run fast.", {x: 0.63, y: 0.76, size: 0.075 * pop(t, said[1], said[1] + 0.4, 1.5, 1), weight: 800, color: "#ffd83a", alpha: ease(t, said[1], said[1] + 0.2)});
+film({bloom: 1.4, vignette: 0.4, exposure: 1 + beat ** 3 * 0.6, fringe: 0.4 + beat ** 2 * 1.3 + (1 - into), rays: [0, 1.0, -26], shine: ease(t, come, come + 0.5) * (1 - 0.45 * beat)});
+""", 5.8)
 
 v.captions = false
 let out = args().get(0) ?? "showcase.mp4"

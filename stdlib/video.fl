@@ -197,8 +197,12 @@ const less = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a; uniform 
   for (int i = 0; i < 4; i++) c += texture(a, q + d * 2.0 * (vec2(i & 1, i >> 1) - 0.5) * 1.5).rgb * 0.25; float m = max(c.r, max(c.g, c.b)); o = vec4(over > 0.0 ? c * min(max(m - over, 0.0) / max(m, 0.001), 8.0 / max(m, 0.001)) : c, 1); }`);
 const more = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a; void main() { vec2 d = 1.0 / vec2(textureSize(a, 0)); vec3 c = vec3(0);
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c += texture(a, q + vec2(i, j) * d).rgb * float((2 - abs(i)) * (2 - abs(j))) / 16.0; o = vec4(c, 1); }`);
-const finish = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a, b; uniform vec4 look; uniform float n, tall; ${CLOUDS} ${TONE}
-void main() { vec3 c = (texture(a, q).rgb + texture(b, q).rgb * look.x) * look.w; vec2 v = (q - 0.5) * vec2(tall, 1); c *= 1.0 - look.y * smoothstep(0.35, 1.15, length(v)); c = pow(tone(c), vec3(1.0 / 2.2));
+const finish = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a, b; uniform vec4 look, waves[8]; uniform vec3 rays; uniform float n, tall, fringe; ${CLOUDS} ${TONE}
+void main() { vec2 at = q, far = (q - 0.5) * vec2(tall, 1);
+  for (int i = 0; i < 8; i++) if (waves[i].w > 0.0) { vec2 d = (q - waves[i].xy) * vec2(tall, 1); float l = length(d), x = (l - waves[i].z) / (0.02 + waves[i].z * 0.12); at -= d / max(l, 0.001) / vec2(tall, 1) * x * exp(-x * x) * waves[i].w * 0.05; }
+  vec3 c = texture(a, at).rgb; if (fringe > 0.0) { vec2 o = (q - 0.5) * dot(far, far) * fringe * 0.02; c.r = texture(a, at + o).r; c.b = texture(a, at - o).b; }
+  if (rays.z > 0.0) { vec3 sum = vec3(0); float j = spot3(ivec3(gl_FragCoord.xy, n)).x; for (int i = 0; i < 128; i++) { float k = (float(i) + j) / 128.0; vec3 l = texture(a, mix(q, rays.xy, k * 0.9)).rgb; float m = max(l.r, max(l.g, l.b)); sum += l * min(max(m - 1.2, 0.0), 6.0) / max(m, 0.001) * (0.25 + 0.75 * k); } c += sum / 128.0 * rays.z * 0.5; }
+  c = (c + texture(b, at).rgb * look.x) * look.w; vec2 v = (q - 0.5) * vec2(tall, 1); c *= 1.0 - look.y * smoothstep(0.35, 1.15, length(v)); c = pow(tone(c), vec3(1.0 / 2.2));
   vec3 r = spot3(ivec3(gl_FragCoord.xy, n)); o = vec4(c + (r.x + r.y - 1.0) / 255.0 + look.z * (r.z - 0.5) * 0.12, 1); }`);
 
 const shapes = {};
@@ -235,7 +239,11 @@ const camera = (at, to = [0, 0, 0], angle = 40) => { view.eye = at; view.to = to
 const sun = (...v) => { view.sun = Array.isArray(v[0]) ? v[0] : v; };
 // How the camera draws: bloom (light that spills from bright things), vignette, grain, exposure, blur of
 // moving things (0 to 1), and aperture (what is not at the place the camera looks at gets soft).
+// `fringe` parts the colors near the edges; `rays` is the place of a light whose rays things cut, `shine` how strong.
 const film = o => { Object.assign(view.film, o); };
+// A wave in the air, `r` wide around a place, that bends what is behind it. After `camera`: a hand that shakes.
+const wave = (at, r, k = 1) => { if (k > 0 && r > 0 && view.waves.length < 8) view.waves.push({at, r, k}); };
+const shake = (k = 1) => { const far = sqrt(dot(sub(view.eye, view.to), sub(view.eye, view.to))), o = [0, 1, 2].map(i => (noise(clock * 14, i * 40 + 3) - 0.5) * far * 0.09 * k); view.eye = view.eye.map((v, i) => v + o[i] * 0.4); view.to = view.to.map((v, i) => v + o[i]); };
 // A place on a circle around `at`, counterclockwise seen from above, and the line of that circle. With
 // `lead`, the angle where something is, the line is bright behind it and fades. `width` is in pixels of 1080.
 const around = (r, a, at = [0, 0, 0], turn) => { const p = [r * cos(a), 0, -r * sin(a)], m = turn && place([0, 0, 0], turn, [1, 1, 1]); return at.map((v, i) => v + (m ? p[0] * m[i] + p[2] * m[8 + i] : p[i])); };
@@ -398,7 +406,9 @@ const moment = (s, count, soft, time) => {
 const develop = n => { const f = view.film; gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   blooms.forEach((b, i) => full(less, b, i ? blooms[i - 1] : sum, p => gl.uniform1f(p.u("over"), i ? 0 : 1.7)));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = blooms.length - 1; i > 0; i--) full(more, blooms[i - 1], blooms[i]); gl.disable(gl.BLEND);
-  full(finish, null, sum, p => { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, blooms[0].t); gl.uniform1i(p.u("b"), 2); gl.uniform4f(p.u("look"), f.bloom * 0.07, f.vignette, f.grain, f.exposure); gl.uniform1f(p.u("n"), n % 97); gl.uniform1f(p.u("tall"), W / H); }); };
+  full(finish, null, sum, p => { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, blooms[0].t); gl.uniform1i(p.u("b"), 2); gl.uniform4f(p.u("look"), f.bloom * 0.07, f.vignette, f.grain, f.exposure); gl.uniform1f(p.u("n"), n % 97); gl.uniform1f(p.u("tall"), W / H); gl.uniform1f(p.u("fringe"), f.fringe);
+    const from = f.rays && project(f.rays); gl.uniform3f(p.u("rays"), from ? from.x : 0, from ? 1 - from.y : 0, from ? from.alpha * f.shine : 0);
+    gl.uniform4fv(p.u("waves[0]"), [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => { const w = view.waves[i], c = w && project(w.at); return c ? [c.x, 1 - c.y, w.r * c.k, w.k * c.alpha] : [0, 0, 0, 0]; })); }); };
 const fog = far => { view.fog = far; };
 // Far away in all directions, so they turn with the camera but never come nearer; most are weak.
 const stars = (n = 6000, milky = 1) => { view.stars = n; view.milky = milky; };
@@ -416,15 +426,15 @@ const say = text => {
 
 const images = {};
 const codes = scenes.map((s, i) => { try { return new Function("t", "d", "p", "time", s.code); } catch (e) { throw Error(`scene ${i + 1}: ${e.message}`); } });
-let now = -1, said = [];
+let now = -1, said = [], clock = 0;
 const frame = n => {
   let i = scenes.length - 1; while (i > 0 && n < scenes[i].from) i--;
   const s = scenes[i], d = s.frames / FPS, t = (n - s.from) / FPS;
   if (i != now) { if (now >= 0) LX.drawImage(C, 0, 0); now = i; }
   said = s.said || [];
   // Everything is made again for each moment, so that what moves is blurred as on film.
-  const make = (at, on) => { things = []; view = {eye: [0, 2, 8], to: [0, 0, 0], angle: 40, sun: [0.5, 0.9, 0.6], back: ["#1b2440", "#0a0d18"], fog: 0, lines: [], orbits: [], film: {bloom: 1, vignette: 0, grain: 0, exposure: 1, blur: 1, aperture: 0}};
-    at = max(0, at); ctx = on; ctx.reset(); ctx.lineCap = ctx.lineJoin = "round"; try { codes[i](at, d, at / d, s.from / FPS + at); } catch (e) { throw Error(`scene ${i + 1}, at ${t.toFixed(2)} s: ${e.message}`); } };
+  const make = (at, on) => { things = []; view = {eye: [0, 2, 8], to: [0, 0, 0], angle: 40, sun: [0.5, 0.9, 0.6], back: ["#1b2440", "#0a0d18"], fog: 0, lines: [], orbits: [], waves: [], film: {fringe: 0, rays: null, shine: 1, bloom: 1, vignette: 0, grain: 0, exposure: 1, blur: 1, aperture: 0}};
+    at = max(0, at); clock = s.from / FPS + at; ctx = on; ctx.reset(); ctx.lineCap = ctx.lineJoin = "round"; try { codes[i](at, d, at / d, s.from / FPS + at); } catch (e) { throw Error(`scene ${i + 1}, at ${t.toFixed(2)} s: ${e.message}`); } };
   make(t, paper);
   if (things.length || view.stars || view.lines.length || view.orbits.length) {
     const open = view.film.blur * 0.5 / FPS, end = project(view.to), eye = view.eye, to = view.to; let count = view.film.aperture && !slow ? 32 : FEW;
@@ -436,6 +446,35 @@ const frame = n => {
   if (i > 0 && t < 0.4) { X.globalAlpha = 1 - ease(t, 0, 0.4); X.drawImage(L, 0, 0); X.globalAlpha = 1; }
   for (const c of s.captions) if (t >= c.from && t < c.to) say(c.text);
 };
+
+// Sounds, worked out here: [seconds, a function that gives the next value at time t]. Nothing in them is random.
+const RATE = 48000, hiss = seed => () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return seed / 2147483648; };
+// Lets through what is near a pitch; `low` lets through what is below it.
+const near = q => { let a = 0, b = 0; return (x, f, low) => { const k = 2 * sin(PI * min(f, 7000) / RATE); a += k * b; b += k * (x - a - q * b); return low ? a : b; }; };
+const sweep = f => { let p = 0; return t => sin(p += T * f(t) / RATE); };
+const kinds = {
+  boom: () => { const h = hiss(3), n = near(0.9), s = sweep(t => 34 + 75 * exp(-t * 9)); return [2.6, t => s(t) * exp(-t * 1.9) + n(h(), 60 + 900 * exp(-t * 7), true) * 1.6 * exp(-t * 3.2)]; },
+  zap: () => { const h = hiss(7), g = hiss(11), n = near(0.35), low = near(0.8); let on = 1, left = 0; return [0.75, t => { if (--left < 0) { on = pow(abs(g()), 2) * (t < 0.03 ? 3 : 1); left = 40 + abs(g()) * 700; } const x = h(); return (n(x * on, 2600 + 1800 * g(), false) + x * on * 0.35 + low(x, 180, true) * 0.8) * exp(-t * 5.5); }]; },
+  whoosh: () => { const h = hiss(5), n = near(0.5); return [1.1, t => { const k = sin(PI * min(1, t / 1.1)); return n(h(), 180 + 2200 * k * k * k, false) * k * k; }]; },
+  tap: () => { const h = hiss(9), s = sweep(t => 700 + 1500 * exp(-t * 90)); return [0.12, t => (s(t) + h() * 0.4 * exp(-t * 300)) * exp(-t * 55)]; },
+  ding: () => { const s = [[1318.5, 1, 3], [2637, 0.35, 5], [1975.5, 0.5, 3.5], [5274, 0.12, 9]].map(([f, k, d]) => [sweep(() => f), k, d]); return [1.8, t => min(1, t * 400) * s.reduce((o, [w, k, d]) => o + w(t) * k * exp(-t * d), 0)]; },
+  rise: () => { const h = hiss(13), n = near(0.3), a = sweep(t => 60 * pow(2, t * 2)), b = sweep(t => 90.4 * pow(2, t * 2)); return [1.5, t => { const k = t / 1.5; return (n(h(), 200 + 4500 * k * k, false) * 0.9 + a(t) * 0.35 + b(t) * 0.25) * k * k * min(1, (1.5 - t) * 60); }]; },
+};
+const heard = new Map();
+// Plays a sound `at` seconds after the start of the scene. pan: -1 left to 1 right.
+const sound = (name, at = 0, o = {}) => { if (!kinds[name]) throw Error(`no sound ${name}; there are ${Object.keys(kinds).join(", ")}`); if (!Number.isFinite(at)) throw Error(`sound ${name} needs a time in seconds`);
+  heard.set([now, name, at, o.pan ?? 0].join(), {name, from: scenes[now].from / FPS + at, volume: o.volume ?? 1, pan: clamp(o.pan ?? 0, -1, 1)}); if (heard.size > 500) throw Error("more than 500 sounds: the time of a sound must not change from picture to picture"); };
+let track = null;
+// The next part of a WAV file with all sounds in a large room, as base64; "" at its end or without sounds.
+const sounds = () => { if (!heard.size) return "";
+  if (!track) { const n = round(total / FPS * RATE), out = [new Float32Array(n), new Float32Array(n)], made = {};
+    for (const s of heard.values()) { const wave = made[s.name] ||= (() => { const [d, f] = kinds[s.name](), w = Float32Array.from({length: d * RATE}, (_, i) => f(i / RATE)), top = w.reduce((m, v) => max(m, abs(v)), 0); return w.map((v, i) => v / top * min(1, (w.length - i) / 200)); })();
+      const at = round(s.from * RATE), k = [cos((s.pan + 1) * PI / 4), sin((s.pan + 1) * PI / 4)].map(v => v * s.volume * 0.5); for (let i = max(0, -at); i < wave.length && at + i < n; i++) { out[0][at + i] += wave[i] * k[0]; out[1][at + i] += wave[i] * k[1]; } }
+    out.forEach((o, side) => { const wet = new Float32Array(n); for (const ms of [29.7, 37.1, 41.1, 43.7]) { const l = round((ms + side * 0.6) * RATE / 1000), ring = new Float32Array(l); let soft = 0; for (let i = 0, j = 0; i < n; i++, j = j + 1 == l ? 0 : j + 1) { const v = ring[j]; soft += (v - soft) * 0.45; ring[j] = o[i] + soft * 0.8; wet[i] += v; } } for (let i = 0; i < n; i++) o[i] += wet[i] * 0.09; });
+    track = new Uint8Array(44 + n * 4); const v = new DataView(track.buffer); [..."RIFF"].forEach((c, i) => track[i] = c.charCodeAt()); v.setUint32(4, 36 + n * 4, true); [..."WAVEfmt "].forEach((c, i) => track[8 + i] = c.charCodeAt());
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); [..."data"].forEach((c, i) => track[36 + i] = c.charCodeAt()); v.setUint32(40, n * 4, true);
+    for (let i = 0; i < n; i++) for (const c of [0, 1]) v.setInt16(44 + i * 4 + c * 2, Math.tanh(out[c][i]) * 32767, true); }
+  bytes = [track.subarray(0, 3000000)]; track = track.subarray(3000000); return bytes[0].length ? take(true) : ""; };
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const total = scenes.reduce((n, s) => n + s.frames, 0);
@@ -544,8 +583,22 @@ fn video_captions(text: str, from: f64, seconds: f64): [json] =>
         t += d
     out
 
+# The recordings in the folder `v.voice`, in the order of their names, one for
+# each sentence of the video.
+fn video_recorded(v: Video): [str]? =>
+    let dir = absolute(v.voice)
+    let all = files(dir) ?? []
+    let found = all.filter(f => [".wav", ".mp3", ".m4a"].any(e => f.lower().ends_with(e))).sorted()
+    let need = v.scenes.map(s => video_sentences(str(s.says)).len).sum()
+    if found.len != need =>
+        set_error("{v.voice} has {found.len} recordings (.wav, .mp3, .m4a), but the video has {need} sentences")
+        ret none
+    some(found.map(f => "{dir}/{f}"))
+
 # Speaks all sentences at once, then gives every scene its length and captions.
+# With a `/` in it, the voice is a folder of recordings.
 fn video_plan(v: Video, at: str): [json]? =>
+    if v.voice.contains("/") => ret video_timed(v, video_recorded(v)?)
     if v.voice != "" && exists("/usr/bin/say") =>
         # `say` uses another voice without a word if it does not know this one.
         let voices = run(["/usr/bin/say", "-v", "?"]).out.lines()
@@ -559,6 +612,12 @@ fn video_plan(v: Video, at: str): [json]? =>
     if !run_all(speech, 30.0) =>
         set_error("the voice failed: it needs `say` (macOS) or `espeak-ng`, and a voice that exists")
         ret none
+    mut spoken: [str] = []
+    for i in 0..speech.len => spoken.push("{at}/{i}.wav")
+    video_timed(v, spoken)
+
+# `spoken` has the sound file of every sentence.
+fn video_timed(v: Video, spoken: [str]): [json]? =>
     mut plan: [json] = []
     mut sounds: json = []
     mut from = 0
@@ -568,10 +627,10 @@ fn video_plan(v: Video, at: str): [json]? =>
         mut captions: [json] = []
         mut said: [f64] = []
         for line in video_sentences(str(s.says)) =>
-            let d = video_length("{at}/{i}.wav")?
+            let d = video_length(spoken[i])?
             said.push(t)
             if v.captions => captions.extend(video_captions(line, t, d))
-            sounds.push(["file": "{at}/{i}.wav", "at": f64(from) / f64(v.fps) + t])
+            sounds.push(["file": spoken[i], "at": f64(from) / f64(v.fps) + t])
             t += d + 0.15
             i += 1
         let frames = i64(ceil(max(if i > 0 && s.says != "" => t + 0.3 else => 0.5, f64(s.seconds)) * f64(v.fps)))
@@ -617,6 +676,11 @@ fn video_join(v: Video, plan: [json], at: str, kind: str, path: str): bool =>
             filter += "[{n}:a]aresample=48000,adelay={ms}:all=1[a{n}];"
             names += "[a{n}]"
             n += 1
+    if exists("{at}/effects.wav") =>
+        cmd.extend(["-i", "{at}/effects.wav"])
+        filter += "[{n}:a]volume=0.6[a{n}];"
+        names += "[a{n}]"
+        n += 1
     let seconds = f64(plan.map(s => i64(s.frames)).sum()) / f64(v.fps)
     if v.music != "" =>
         if v.music == "calm" => cmd.extend(["-f", "lavfi", "-i", "aevalsrc='{video_calm()}':s=48000:d={seconds}"])
@@ -641,6 +705,12 @@ fn video_draw(v: Video, p: Screen, at: str): str? =>
         data += str(r.data)
         if r.done == true => break
     if !write_base64("{at}/video", data) => ret none
+    mut effects = ""
+    while true =>
+        let part = str(web_eval(p, "sounds()", 60.0)?)
+        if part == "" => break
+        effects += part
+    if effects != "" && !write_base64("{at}/effects.wav", effects) => ret none
     some(kind)
 
 fn video_make(v: Video, path: str, at: str): json? =>
@@ -683,7 +753,8 @@ fn frame(v: Video, n: i64, t: f64, path: str): bool =>
     let d = if f64(s.seconds) > 0.0 => f64(s.seconds) else => 5.0
     mut one = v
     one.scenes = [s]
-    let plan = video_plan(one, at) ?? [["code": s.code, "from": 0, "frames": i64(d * f64(v.fps)), "captions": []]]
+    let whole = if v.voice.contains("/") => video_plan(v, at) else => none
+    let plan = if whole != none => [whole![n - 1]] else => video_plan(one, at) ?? [["code": s.code, "from": 0, "frames": i64(d * f64(v.fps)), "captions": []]]
     mut good = false
     if let p = video_page(v, plan, at) =>
         if let png = web_eval(p, "prepare({v.pictures}).then(() => still({i64(t * f64(v.fps))}))", 60.0) => good = write_base64(path, str(png))
