@@ -863,8 +863,9 @@ impl Gen<'_> {
             }
             Op::IsSome { ty: Ty::Json, val } => {
                 let j = self.val(*val, Ty::Json);
-                let tag = self.header(&j, 24, "i32");
-                self.reg(format!("icmp ne i32 {tag}, 0"))
+                // `KIND(J_NULL)` in the runtime; 0, false and "" are values.
+                let kind = self.header(&j, 16, "i64");
+                self.reg(format!("icmp ne i64 {kind}, -1"))
             }
             Op::Get { ty: Ty::Json, val } => self.val(*val, Ty::Json),
             Op::IsSome { ty, val } => {
