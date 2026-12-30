@@ -11,6 +11,14 @@ scene 1, at 0.43 s: true
 scene 1, at 0.40 s: 2,0,0 0.0,0.0,-2.0 0.161 0.40
 scene 1, at 0.00 s: no surface wool; there are bands, rock, fire, land, earth, clouds, dust, marble, wood
 {"seconds":3.0,"scenes":[{"seconds":1.0,"said":[]},{"seconds":2.0,"said":[]}]} true
+true voice/ has 0 recordings (.wav, .mp3, .m4a), but the video has 3 sentences
+{"seconds":7.666666666666666,"scenes":[{"seconds":3.9,"said":[0.3,1.45]},{"seconds":3.7666666666666666,"said":[0.3]}]}
+true 7.666666666666667
+scene 1, at 0.43 s: 1,true,true
+scene 1, at 0.00 s: no sound bang; there are boom, zap, whoosh, tap, ding, rise
+scene 1, at 0.00 s: sound tap needs a time in seconds
+true
+15 true true true
 scene 1, at 0.00 s: bal is not defined
 scene 1: Unexpected end of input
 15 0.5

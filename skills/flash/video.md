@@ -23,6 +23,7 @@ Every step sends the whole conversation again, pictures too. So: write all scene
 `v.sheet(path, 24)` shows more moments, for fast flights. `frame` only for what is too small there.
 
 Also `v.music = "calm"` (built in) or `"a.mp3"` (repeats, stays under the voice), `v.captions = false`,
+`v.voice = "voice/"` (a folder of recordings, one .wav, .mp3 or .m4a per sentence, in the order of their names: `01.wav`),
 `v.picture("logo", "logo.png")` for `picture("logo", {x, y, w, alpha})`.
 
 The code of a scene is JavaScript that runs for every frame. `t`: seconds in the
@@ -51,7 +52,12 @@ motion, never a clock. Scenes blend for 0.4 s. For code that scenes share, put a
   angle `a`. `line([[x, y, z], ...], {color, width, alpha})`. `stars()`: stars and the Milky Way.
 - `title("Mars", {...project([x, y, z]), size: 0.03})` puts a label at a point in 3D (after `camera`).
 - Edges, soft shadows, blur of moving things and bloom come by themselves; `film({vignette: 0.4, grain: 0.1,
-  bloom: 1, exposure: 1, blur: 1, aperture: 0.05})` changes them (`aperture`: only what the camera looks at is sharp).
+  bloom: 1, exposure: 1, blur: 1, aperture: 0.05})` changes them (`aperture`: only what the camera looks at is sharp),
+  and adds `fringe: 1` (colors part near the edges) and `rays: [x, y, z], shine: 1` (rays from a light there, cut by what is in front).
+- For a hit at second `h`: `wave(at, (t - h) * 8, 1 - (t - h) * 2)` is a shock wave (radius, strength) that bends the picture;
+  `shake(k)` after `camera` or `fly` shakes it; add a short jump of `exposure`.
+- `sound("boom", h, {volume: 1, pan: 0})`, h in seconds of the scene, may use `said[1]` or `d` but never `t`. Kinds: `boom` `zap`
+  `whoosh` (loudest after 0.5 s) `tap` `ding` `rise` (ends after 1.5 s). They stay under the voice.
 - Flat, over the 3D, in parts of the picture (0 to 1): `title(text, {x, y, size: 0.1, color,
   align, alpha, weight})`; or draw on `ctx`, a canvas of `W` by `H` pixels.
 - Motion: `ease(x, x0, x1, from, to)`, `pop(...)` overshoots, `mix(a, b, k)`,
