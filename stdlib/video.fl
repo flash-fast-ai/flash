@@ -678,8 +678,12 @@ fn video_join(v: Video, plan: [json], at: str, kind: str, path: str): bool =>
             n += 1
     if exists("{at}/effects.wav") =>
         cmd.extend(["-i", "{at}/effects.wav"])
-        filter += "[{n}:a]volume=0.6[a{n}];"
-        names += "[a{n}]"
+        if n > 1 =>    # Sounds get quieter while somebody speaks.
+            filter += "{names}amix=inputs={n - 1}:normalize=0:duration=longest,apad,asplit[voice][key];[{n}:a]volume=0.6[loud];[loud][key]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=300[a{n}];"
+            names = "[voice][a{n}]"
+        else =>
+            filter += "[{n}:a]volume=0.6[a{n}];"
+            names = "[a{n}]"
         n += 1
     let seconds = f64(plan.map(s => i64(s.frames)).sum()) / f64(v.fps)
     if v.music != "" =>
@@ -689,7 +693,7 @@ fn video_join(v: Video, plan: [json], at: str, kind: str, path: str): bool =>
         names += "[a{n}]"
         n += 1
     if n > 1 =>
-        filter += "{names}amix=inputs={n - 1}:normalize=0:duration=longest,apad,atrim=0:{seconds},loudnorm=I=-16:TP=-1.5,aresample=48000[a]"
+        filter += "{names}amix=inputs={names.split("[").len - 1}:normalize=0:duration=longest,apad,atrim=0:{seconds},loudnorm=I=-16:TP=-1.5,aresample=48000[a]"
         cmd.extend(["-filter_complex", filter, "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "160k"])
     if kind == "h264" => cmd.extend(["-c:v", "copy"]) else => cmd.extend(["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18"])
     cmd.extend(["-movflags", "+faststart", path])
