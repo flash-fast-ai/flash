@@ -37,7 +37,7 @@ flash run examples/hello.fl
 Or paste this prompt into your coding agent:
 
 ```text
-Set up FLASH from https://github.com/flash-fast-ai/flash and read the output of `flash skill`.
+Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill.
 ```
 
 | Platform | Needs |
