@@ -2,7 +2,7 @@
 
 ## What this is
 An original programming language and its compiler (Rust, no dependencies; LLVM through `clang`).
-Public repo `Zackion-AI/flash`. The website is `website/`; `website/publish.sh` puts it online.
+Public repo `Zackion-AI/flash`. The website is `website/`; `website/publish.sh` opens a pull request that puts it online.
 
 ## Commands
 - Build: `cargo build --release` → `target/release/flash`
