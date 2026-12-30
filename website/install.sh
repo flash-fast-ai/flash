@@ -5,7 +5,8 @@
 #
 # Needs no administrator. Everything goes to ~/.flash, except the skill, which goes to where agents look for
 # it (such as ~/.claude/skills/flash), and one line in the startup file of your shell. Run it again to update.
-# To remove FLASH, delete ~/.flash, the `flash` folders with the skill, and that line.
+# To remove FLASH, delete ~/.flash, the `flash` folders with the skill, that line, and ~/.cache/flash, where
+# FLASH keeps programs that it has compiled.
 set -eu
 
 main() {

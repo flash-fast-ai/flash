@@ -59,9 +59,8 @@ print(if r.ok() => r.out.trim() else => r.err)
 
 A `mut` parameter changes the caller's variable: `fn grow(mut xs) => xs.push(1)`, then
 `xs.grow()` or `grow(mut xs)`. `7 / 2` is `3`; convert numbers with `f64(n)`, `i64(x)`, `str(x)`. A fraction in
-json needs a float: start sums at `0.0`, write `f64(j.x) / 2.0`. `a.f(b)` is `f(a, b)`;
-all functions need `()`, only `len` and fields have none. There are no classes,
-exceptions, enums, `match`, imports or threads.
+json needs a float: start sums at `0.0` or `[:]`, write `f64(j.x) / 2.0`. `a.f(b)` is `f(a, b)`;
+functions need `()`; `len` and fields do not. No classes, exceptions, enums, `match`, imports, threads.
 
 - list: `push pop insert remove sort sort_by(f) sorted() sorted(f) reversed map filter
   fold(start, f) each any all count(f) first(f) contains position(x) sum min max

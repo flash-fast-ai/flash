@@ -40,9 +40,10 @@ Or run this in a terminal yourself:
 curl -fsSL https://flash-fast-ai.github.io/install.sh | sh
 ```
 
-This installs FLASH in `~/.flash` and its skill where Claude, Codex, Cursor, Gemini and Copilot look for
-skills. Start a new session of your agent, and it knows FLASH in every project: "Use FLASH to test the
+This installs FLASH in `~/.flash` and its skill in `~/.claude/skills` for Claude and `~/.agents/skills` for
+Codex, Cursor, Gemini and Copilot. Start a new session of your agent, and it knows FLASH in every project: "Use FLASH to test the
 sign-in page at localhost:3000." Run the same line again to update.
+To remove FLASH, delete `~/.flash`, `~/.cache/flash` and the `flash` folders with the skill.
 
 > **For AI agents:** run the line above, then `~/.flash/bin/flash skill` and read what it prints. If it says
 > that `clang` is missing, tell the user the command it shows. Until a new terminal is open, call FLASH as
