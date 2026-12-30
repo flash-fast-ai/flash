@@ -4,7 +4,7 @@
 
 **Write less. Run fast. One small language for everything your AI does.**
 
-[Website](https://zackion-ai.github.io) · [Get started](#get-started) · [Examples](#examples) · [Speed](#speed) · [Language](specs/language.md) · [Roadmap](ROADMAP.md)
+[Website](https://flash-fast-ai.github.io) · [Get started](#get-started) · [Examples](#examples) · [Speed](#speed) · [Language](specs/language.md) · [Roadmap](ROADMAP.md)
 
 <a href="website/flash.mp4"><img src="docs/assets/video.gif" alt="Lightning forges the word FLASH above the Earth; then Saturn, a web page with two phones, and token counts as towers" width="820"></a>
 
@@ -29,7 +29,7 @@ FLASH is a compiled language for AI agents. Programs are short like scripts and 
 ## Get started
 
 ```sh
-git clone https://github.com/Zackion-AI/flash && cd flash
+git clone https://github.com/flash-fast-ai/flash && cd flash
 cargo install --path cli
 flash run examples/hello.fl
 ```
@@ -37,7 +37,7 @@ flash run examples/hello.fl
 Or paste this prompt into your coding agent:
 
 ```text
-Set up FLASH from https://github.com/Zackion-AI/flash and read the output of `flash skill`.
+Set up FLASH from https://github.com/flash-fast-ai/flash and read the output of `flash skill`.
 ```
 
 | Platform | Needs |
