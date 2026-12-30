@@ -86,21 +86,13 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
 <h2>How to use it</h2>
 <div class="two">
 <ol class="steps">
-<li><h3>1. Let your AI set it up</h3><p>Paste this into Claude Code, Codex, Cursor or another agent that can run commands. It installs FLASH and learns the language from the skill.</p>
+<li><h3>1. Let your AI set it up</h3><p>Paste this into Claude Code, Codex, Cursor or another agent that can run commands. It installs FLASH and its skill, and knows the language from then on.</p>
 <div class="cmd say"><pre>Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill.</pre><button class="btn" data-copy="Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill." id="c4">Copy</button></div></li>
-<li><h3>Or do it yourself in a terminal</h3>
-<div class="cmd"><pre>git clone https://github.com/flash-fast-ai/flash
-cd flash
-cargo install --path cli
-flash skill install
-flash run examples/hello.fl</pre><button class="btn" data-copy="git clone https://github.com/flash-fast-ai/flash
-cd flash
-cargo install --path cli
-flash skill install
-flash run examples/hello.fl" id="c5">Copy</button></div></li>
+<li><h3>Or do it yourself in a terminal</h3><p>The same in one line. It needs no administrator.</p>
+<div class="cmd say"><pre>curl -fsSL https://flash-fast-ai.github.io/install.sh | sh</pre><button class="btn" data-copy="curl -fsSL https://flash-fast-ai.github.io/install.sh | sh" id="c5">Copy</button></div></li>
 </ol>
 <ol class="steps">
-<li><h3>2. Ask for what you want</h3><p>Say it in your own words, and name FLASH. For example:</p>
+<li><h3>2. Ask for what you want</h3><p>Start a new session, say it in your own words, and name FLASH. For example:</p>
 <ul class="plain">
 <li>“Use FLASH to test the sign-in page at localhost:3000 and take a picture.”</li>
 <li>“Use FLASH to open my app in the Android emulator and check every tab.”</li>
@@ -110,7 +102,7 @@ flash run examples/hello.fl" id="c5">Copy</button></div></li>
 <li><h3>What you need</h3>
 <ul class="plain">
 <li>A Mac with Apple silicon, or Linux.</li>
-<li><a href="https://rustup.rs">Rust</a> 1.85 or newer, and clang (on a Mac: <code>xcode-select --install</code>).</li>
+<li>The free compiler clang. On a Mac: <code>xcode-select --install</code>. The installer tells you if it is missing.</li>
 <li>For web pages and videos: Chrome or a browser like it. Videos also need <code>ffmpeg</code>.</li>
 <li>For phones: the Android SDK, or Xcode for iOS.</li>
 </ul></li>
@@ -164,7 +156,7 @@ flash run examples/hello.fl" id="c5">Copy</button></div></li>
 <div class="big" id="guide"></div>
 <p class="note">Four more pages are read only when a job needs them: <code>screens</code> for web pages and phones, <code>video</code>, <code>mcp</code> and <code>more</code>. <a href="https://github.com/flash-fast-ai/flash/blob/HEAD/skills/flash/SKILL.md">Read the skill</a>.</p></div>
 <div>
-<h3>Install the skill</h3><p>For Claude, Codex, Cursor, Gemini and Copilot. Then start a new session, so your AI finds it.</p><div class="cmd"><pre>flash skill install</pre><button class="btn" data-copy="flash skill install" id="c1">Copy</button></div>
+<h3>It comes with FLASH</h3><p>Setting up FLASH also puts the skill where Claude, Codex, Cursor, Gemini and Copilot look for it. If you add another AI later, run this again:</p><div class="cmd"><pre>flash skill install</pre><button class="btn" data-copy="flash skill install" id="c1">Copy</button></div>
 <h3 style="margin-top:26px">Only for one project</h3><p>Give the name of its folder.</p><div class="cmd"><pre>flash skill install my-project</pre><button class="btn" data-copy="flash skill install my-project" id="c6">Copy</button></div>
 <h3 style="margin-top:26px">As an MCP server</h3><p>This example is for Claude Code.</p><div class="cmd"><pre>claude mcp add flash -- flash mcp</pre><button class="btn" data-copy="claude mcp add flash -- flash mcp" id="c2">Copy</button></div>
 <h3 style="margin-top:26px">For any other chat</h3><p>This prints the skill. Paste it into the chat.</p><div class="cmd"><pre>flash skill</pre><button class="btn" data-copy="flash skill" id="c3">Copy</button></div>
@@ -174,7 +166,7 @@ flash run examples/hello.fl" id="c5">Copy</button></div></li>
 <section class="band"><div class="in">
 <div><h2>What it cannot do yet</h2>
 <ul class="plain">
-<li>Version 0.2 is early and is built from source.</li>
+<li>Version 0.2 is early. Expect changes.</li>
 <li>No threads, enums, <code>match</code> or programs of several files.</li>
 <li>No compression, image formats or WebAssembly. Blood has these.</li>
 <li>Tested on macOS with Apple silicon and on Linux. Not on Windows, and not on physical phones.</li>

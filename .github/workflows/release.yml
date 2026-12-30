@@ -1,0 +1,56 @@
+# Builds the programs that `website/install.sh` downloads. A tag such as v0.2.0 publishes them; a pull request
+# only builds them and tries the installer.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - {os: macos-latest, name: flash-macos-arm64}
+          # The oldest system there is, so that it also starts on others that are not new.
+          - {os: ubuntu-22.04, name: flash-linux-x86_64}
+          - {os: ubuntu-22.04-arm, name: flash-linux-arm64}
+    runs-on: ${{ matrix.os }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+      - run: tar -czf ${{ matrix.name }}.tar.gz -C target/release flash -C "$PWD" LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.tar.gz
+  install:
+    needs: build
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: files, merge-multiple: true}
+      - run: cd files && (sha256sum *.tar.gz || shasum -a 256 *.tar.gz) > SHA256SUMS
+      - run: FLASH_FROM="file://$PWD/files" sh website/install.sh | tee out.txt && grep "FLASH is ready" out.txt
+      - run: test -f ~/.claude/skills/flash/SKILL.md && ~/.flash/bin/flash run examples/hello.fl
+  publish:
+    if: github.ref_type == 'tag'
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: files, merge-multiple: true}
+      - run: cd files && sha256sum *.tar.gz > SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" files/* --title "FLASH ${GITHUB_REF_NAME#v}" --notes "Install or update with \`curl -fsSL https://flash-fast-ai.github.io/install.sh | sh\`. What is new is in [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."
+        env:
+          GH_TOKEN: ${{ github.token }}

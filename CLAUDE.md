@@ -19,6 +19,7 @@ Public repo `flash-fast-ai/flash`. The website is `website/`; `website/publish.s
 - `runtime/flash_rt.c` — compiled into every program; `regex.c` is its end; `loader.c` runs object files for `flash run`
 - `tools/mcp.fl` — `flash mcp`; `skills/flash/SKILL.md` — `flash skill`, the page an AI reads
 - `cli/src/driver/`, `drivers/` — phone drivers; the messages are in `docs/drivers.md`
+- `website/install.sh` — the installer; `.github/workflows/release.yml` builds what it downloads when a tag `v*` is pushed
 - `specs/` — the language as implemented; `docs/adr/` — decisions
 
 ## Conventions

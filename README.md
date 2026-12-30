@@ -28,33 +28,40 @@ FLASH is a compiled language for AI agents. Programs are short like scripts and 
 
 ## Get started
 
-```sh
-git clone https://github.com/flash-fast-ai/flash && cd flash
-cargo install --path cli
-flash run examples/hello.fl
-```
-
-Or paste this prompt into your coding agent:
+Paste this into your AI coding agent (Claude Code, Codex, Cursor, ...):
 
 ```text
 Set up FLASH from https://github.com/flash-fast-ai/flash and read its skill.
 ```
 
+Or run this in a terminal yourself:
+
+```sh
+curl -fsSL https://flash-fast-ai.github.io/install.sh | sh
+```
+
+This installs FLASH in `~/.flash` and its skill where Claude, Codex, Cursor, Gemini and Copilot look for
+skills. Start a new session of your agent, and it knows FLASH in every project: "Use FLASH to test the
+sign-in page at localhost:3000." Run the same line again to update.
+
+> **For AI agents:** run the line above, then `~/.flash/bin/flash skill` and read what it prints. If it says
+> that `clang` is missing, tell the user the command it shows. Until a new terminal is open, call FLASH as
+> `~/.flash/bin/flash`.
+
 | Platform | Needs |
 |---|---|
-| macOS on Apple silicon | [Rust](https://rustup.rs) 1.85+, `xcode-select --install` |
-| Linux x86-64 and arm64 | [Rust](https://rustup.rs) 1.85+, Clang 16+ |
+| macOS 13 or newer on Apple silicon | `xcode-select --install` |
+| Linux x86-64 and arm64 (glibc 2.35+) | Clang 16+ |
 
 Some parts use programs you may already have: web pages and videos need a browser of the Chrome family,
 videos also `ffmpeg`, Android the Android SDK, and iOS needs Xcode.
 
-### Give it to your AI
-
-| Your AI | Command |
+| Other ways | Command |
 |---|---|
-| Claude, Codex, Cursor, Gemini, Copilot | `flash skill install` |
-| Anything that speaks MCP | `claude mcp add flash -- flash mcp` (example for Claude Code) |
-| Any other chat | paste the output of `flash skill` |
+| The skill for one project only | `flash skill install my-project` |
+| As an MCP server | `claude mcp add flash -- flash mcp` (example for Claude Code) |
+| A chat that runs no commands | paste the output of `flash skill` |
+| From source, with [Rust](https://rustup.rs) 1.85+ | `git clone https://github.com/flash-fast-ai/flash && cd flash && cargo install --path cli` |
 
 ## Examples
 

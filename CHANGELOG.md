@@ -17,6 +17,7 @@
 - `flash fix` repairs habits from Python, JavaScript, Rust, Go and Swift.
 - A literal negative index, such as `xs[-1]`, is a compile error.
 - Endless recursion stops with a message.
+- One line installs FLASH and its skill, without Rust: `website/install.sh`.
 - `flash skill install` puts the guide where Claude, Codex, Cursor, Gemini and Copilot look for skills.
 - `write_bytes`; faster loops that change lists, faster JSON, numbers, small objects and lines of text;
   smaller executables. Text to `f64` is exact for all doubles without the C library.
