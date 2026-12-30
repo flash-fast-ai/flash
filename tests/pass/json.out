@@ -14,3 +14,8 @@ true invalid json at byte 3: expected a value
 {"a":{"b":{"c":"deep"}}}
 has Flash
 ["name", "tags", "size", "ok"]
+0 0.0 false  [] gone gone 4294967296
+0 false true false true
+i is 0
+no n
+! none

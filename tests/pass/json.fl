@@ -24,3 +24,11 @@ o.a.b.c = "deep"
 print(o)
 if let name = j.name => print("has {name}")
 print(j.keys())
+# Zero, false and empty are values; only null and what is missing is none.
+let zero = json.parse("""{"i": 0, "f": 0.0, "b": false, "s": "", "l": [], "n": null, "big": 4294967296}""")!
+print(zero.i ?? 5, zero.f ?? 5, zero.b ?? true, zero.s ?? "x", zero.l ?? [1], zero.n ?? "gone", zero.q ?? "gone", zero.big ?? 5)
+print(zero.i!, zero.b!, zero.s! == "", zero.i == none, zero.n == none)
+if let i = zero.i => print("i is {i}")
+if let n = zero.n => print("n is {n}") else => print("no n")
+fn text(j: json): str? => some(str(j.s?) + "!")
+print(text(zero), text(json.parse("[]")!.q))
