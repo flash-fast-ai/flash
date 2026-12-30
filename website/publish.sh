@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 to=$(mktemp -d)
 branch=update-$(date +%Y%m%d-%H%M%S)
 git clone -q https://github.com/flash-fast-ai/flash-fast-ai.github.io "$to"
-cp index.html flash.mp4 flash.jpg video.mp4 video.jpg "$to"
+cp index.html install.sh flash.mp4 flash.jpg video.mp4 video.jpg "$to"
 cd "$to"
 git checkout -q -b "$branch"
 git add -A
