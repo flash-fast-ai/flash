@@ -1,0 +1,31 @@
+["Your name=", "Password=", "Size=Small", "Notes=old", "Day=", "Level=50", "Fixed=old", "Photo=", "Dark=a"]
+true
+sent Åse 日本 l true true
+new
+sent Bo l true true
+came in time true
+enabled true
+agreed true
+uncovered true
+pictured true
+from the dark true
+from inside true
+far down true
+["2024-05-06","70","Bo","b"]
+false "Day" does not take "tomorrow"; it needs 2026-01-31
+false field "Fixed" is read-only false field "Photo" takes files, not text
+false true
+true true
+["a problem 3"]
+true true
+Second true
+Orders true
+Second true
+[390,2,false]
+true
+false there is no file ./nothing.html
+["http://localhost:3000/a", "http://127.0.0.1", "https://example.com:8080", "about:blank", "file:///a", "file:///"]
+true true
+false true http://nothing.invalid: net::ERR_NAME_NOT_RESOLVED
+true FLASH_BROWSER is "/no/browser", but there is no such program
+true the browser /usr/bin/true did not start: the process closed its output

@@ -1,0 +1,723 @@
+
+# ---- Video: 3D, titles, voice and captions, drawn and encoded in the browser ----
+
+struct Video:
+    w: i64
+    h: i64
+    fps: i64
+    voice: str
+    music: str
+    captions: bool
+    pictures: json
+    scenes: [json]
+
+# The JavaScript that draws. A scene's code runs for every frame; what it can
+# call is described in `flash skill video`.
+fn video_script(): str => """
+const COASTS = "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";
+const C = Object.assign(document.createElement("canvas"), {width: W, height: H}), X = C.getContext("2d", {alpha: false});
+const O = Object.assign(document.createElement("canvas"), {width: W, height: H}), paper = O.getContext("2d"), draft = new OffscreenCanvas(8, 8).getContext("2d");
+let ctx = paper;
+const L = Object.assign(document.createElement("canvas"), {width: W, height: H}), LX = L.getContext("2d", {alpha: false});
+const G = Object.assign(document.createElement("canvas"), {width: W, height: H}), gl = G.getContext("webgl2", {antialias: false, alpha: false});
+if (!gl) throw Error("this browser cannot draw 3D (WebGL 2)");
+const {sin, cos, tan, abs, min, max, floor, round, sqrt, pow, exp, PI, atan2} = Math;
+const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, k) => a + (b - a) * k;
+// From `a` to `b` while x goes from x0 to x1, starting and ending gently.
+const ease = (x, x0, x1, a = 0, b = 1) => { const k = clamp((x - x0) / (x1 - x0)); return mix(a, b, k * k * (3 - 2 * k)); };
+// The same, but it swings a little too far first.
+const pop = (x, x0, x1, a = 0, b = 1) => { const k = clamp((x - x0) / (x1 - x0)) - 1; return mix(a, b, 1 + 2.7 * k * k * k + 1.7 * k * k); };
+const rand = n => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
+const rgb = (() => { const seen = {}, c = new OffscreenCanvas(1, 1).getContext("2d", {willReadFrequently: true});
+  return s => seen[s] ||= (c.clearRect(0, 0, 1, 1), c.fillStyle = s, c.fillRect(0, 0, 1, 1), [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => pow(v / 255, 2.2))); })();
+
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => { const l = sqrt(dot(a, a)) || 1; return a.map(v => v / l); };
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const lookAt = (e, to, up = [0, 1, 0]) => { const z = unit(sub(e, to)), x = unit(cross(abs(z[1]) > 0.999 ? [0, 0, 1] : up, z)), y = cross(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); };
+const lens = (deg, n, f) => { const k = 1 / tan(deg * PI / 360); return new Float32Array([k * H / W, 0, 0, 0, 0, k, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); };
+const flat = (r, n, f) => new Float32Array([1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, 2 / (n - f), 0, 0, 0, (f + n) / (n - f), 1]);
+const place = (at, turn, size) => {
+  const [a, b, c] = turn, ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b), cc = cos(c), sc = sin(c), [x, y, z] = size;
+  return new Float32Array([cb * cc * x, cb * sc * x, -sb * x, 0, (sa * sb * cc - ca * sc) * y, (sa * sb * sc + ca * cc) * y, sa * cb * y, 0,
+    (ca * sb * cc + sa * sc) * z, (ca * sb * sc - sa * cc) * z, ca * cb * z, 0, ...at, 1]);
+};
+
+const program = (vs, fs) => { const p = gl.createProgram();
+  for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, "#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n" + s); gl.compileShader(h);
+    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+  gl.linkProgram(p); const u = {}; return {p, u: n => u[n] ??= gl.getUniformLocation(p, n)}; };
+// Numbers from 0 to 1 that look random but never change, smooth between whole places. Details smaller than
+// a pixel (`px`) are left out, so that nothing flickers.
+const CLOUDS = `
+uint pcg(uint v) { v = v * 747796405u + 2891336453u; v = ((v >> ((v >> 28) + 4u)) ^ v) * 277803737u; return (v >> 22) ^ v; }
+uint cell(ivec3 p) { return pcg(uint(p.x) + pcg(uint(p.y) + pcg(uint(p.z)))); }
+float spot(ivec3 p) { return float(cell(p)) / 4294967295.0; }
+vec3 spot3(ivec3 p) { uint a = cell(p), b = pcg(a), c = pcg(b); return vec3(a, b, c) / 4294967295.0; }
+float px = 0.0;
+float noise(vec3 p) { vec3 f = fract(p); ivec3 i = ivec3(floor(p)); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec4 a = vec4(spot(i), spot(i + ivec3(1, 0, 0)), spot(i + ivec3(0, 1, 0)), spot(i + ivec3(1, 1, 0)));
+  vec4 b = vec4(spot(i + ivec3(0, 0, 1)), spot(i + ivec3(1, 0, 1)), spot(i + ivec3(0, 1, 1)), spot(i + ivec3(1)));
+  a = mix(a, b, f.z); a.xy = mix(a.xz, a.yw, f.x); return mix(a.x, a.y, f.y); }
+float fbm(vec3 p, int n) { float s = 0.0, k = 0.5, all = 0.0, q = px * length(p) / max(length(p), 1e-4);
+  for (int i = 0; i < n; i++, k *= 0.5, p = p.yzx * 2.03 + 17.1, q *= 2.03) { s += k * mix(noise(p), 0.5, smoothstep(0.35, 1.0, q)); all += k; if (q > 1.0) { s += 0.5 * k; all += k; break; } }
+  return s / all; }`;
+// A camera's answer to light: bright things turn white slowly instead of all at once.
+const TONE = "vec3 tone(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }\nvec3 untone(vec3 y) { y = min(y, 0.97); vec3 a = 2.51 - 2.43 * y, b = 0.03 - 0.59 * y; return (-b + sqrt(b * b + 0.56 * y * a)) / (2.0 * a); }";
+const FULL = "out vec2 q; void main() { q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0; gl_Position = vec4(q * 2.0 - 1.0, 0, 1); }";
+const COVER = `uniform int surf; uniform vec3 c[4]; uniform float painted, calm, seed, bump; uniform sampler2D map;
+// Round holes with a raised edge, of many sizes: height, and how fresh the ground is.
+float holes(vec3 p, float many) { float h = 0.0; ivec3 b = ivec3(floor(p - 0.5));
+  for (int i = 0; i < 8; i++) { ivec3 g = b + ivec3(i & 1, (i >> 1) & 1, i >> 2); vec3 r = spot3(g); if (r.z > many) continue; r = spot3(g + 91);
+    float size = 0.10 + 0.20 * r.x * r.y, d = distance(p, vec3(g) + 0.5 + (r - 0.5) * 0.4) / size; if (d > 1.6) continue;
+    h += size * (0.35 * exp(-pow((d - 1.0) * 5.0, 2.0)) - smoothstep(1.0, 0.35, d)); }
+  return h; }
+float height(vec3 p) {
+  if (surf == 1) { float h = 0.10 * fbm(p * 2.2, 6); if (calm < 0.99) h += (1.0 - calm) * (holes(p * 1.6, 0.8) / 1.6 + (px * 4.0 < 1.0 ? holes(p * 4.0 + 7.0, 0.85) / 4.0 : 0.0) + (px * 11.0 < 1.0 ? holes(p * 11.0 + 3.0, 0.9) / 11.0 : 0.0)); return h * 0.8; }
+  if (surf == 3 || surf == 4) return 0.05 * fbm(p * 9.0, 5);
+  if (surf == 5) return 0.006 * fbm(p * 5.0, 4);
+  return 0.004 * fbm(p * vec3(3, 40, 40), 3); }
+float coast(vec3 n) { vec2 g = vec2(atan(-n.z, n.x) / 6.2831853 + 0.5, acos(clamp(n.y, -1.0, 1.0)) / 3.1415927); return textureLod(map, g, clamp(log2(px * 115.0), 0.0, 6.0)).r; }
+vec3 cover(vec3 n, out float wet, out float cloud) {
+  wet = 0.0; cloud = 0.0; n += seed * 7.3; vec3 r = n - seed * 7.3; float y = r.y;
+  if (surf == 0) { float la = asin(clamp(y, -1.0, 1.0)), wild = 1.0 - calm;
+    vec2 at = vec2(mod(atan(-r.z, r.x) + 1.3 + 3.1415927, 6.2831853) - 3.1415927, la + 0.38) / vec2(0.27, 0.135); float e = painted > 2.5 ? length(at) : 9.0;
+    float t = fbm(vec3(r.xz * 3.0, la * 22.0) + seed + fbm(n * 8.0, 4) * 1.5, 6) - 0.5, z = la + wild * (0.05 * t + 0.05 * exp(-e * e * 0.6) * sign(at.y));
+    float b = 0.5 + 0.5 * sin(z * 17.0 + 1.2 * sin(z * 7.0 + seed) + 0.4 + seed), thin = fbm(vec3(r.xz * 1.5, z * 55.0) + 3.0, 4) - 0.5;
+    vec3 k = mix(c[0], c[1], smoothstep(0.15, 0.85, mix(b * 0.2 + 0.4, b, wild) + t * (0.15 + 0.75 * wild) + thin * 0.5 * wild)); k = mix(k, mix(c[0], c[1], 0.45) * 0.85, smoothstep(0.8, 1.35, abs(la)) * 0.7);
+    k *= 1.0 + 0.35 * t * wild;
+    if (e < 2.0) { k = mix(k, c[1] * 1.05, smoothstep(1.45, 1.1, e) * 0.8); k = mix(k, c[2] * (0.85 + 0.4 * fbm(vec3(at * 3.0 + vec2(sin(e * 5.0), cos(e * 5.0)), 4), 4)), smoothstep(1.02, 0.84, e)); } return k; }
+  if (surf == 1) { float a = fbm(n * 2.6, 6), b = fbm(n * 9.0, 5); vec3 k = mix(c[0], c[1], smoothstep(0.32, 0.66, a * 0.7 + b * 0.3)); if (calm < 0.99) k *= 1.0 + (1.0 - calm) * clamp(holes(n * 1.6, 0.8) * 1.6, -0.35, 0.25);
+    return painted > 2.5 ? mix(k, c[2], smoothstep(0.93, 0.955, abs(y) + 0.05 * (b - 0.5))) : k; }
+  if (surf == 2) return vec3(fbm(n * 16.0 + fbm(n * 6.0, 3) * 1.6, 5), fbm(n * 4.0, 5), fbm(n * 2.3 + 40.0, 4));
+  if (surf == 3 || surf == 4) { float f = fbm(n * 7.0, 6), al = abs(y), l = surf == 4 ? smoothstep(0.35, 0.65, coast(r) + (f - 0.5) * 0.25) : smoothstep(0.50, 0.515, fbm(n * 1.5 + 4.0, 8)), deep = surf == 4 ? f : fbm(n * 1.5 + 4.0, 5);
+    float dry = surf == 4 ? smoothstep(0.13, 0.0, abs(al - 0.42) - 0.08 * f) * smoothstep(0.3, 0.55, f + 0.08) : smoothstep(0.42, 0.62, fbm(n * 2.7 + 9.0, 5));
+    vec3 land = mix(c[2] * (0.6 + 0.8 * fbm(n * 14.0, 4)), c[3] * (0.75 + 0.5 * f), dry); land = mix(land, vec3(0.28, 0.27, 0.21), smoothstep(0.84, 0.93, al));
+    vec3 k = mix(mix(c[0], c[1], smoothstep(0.35, 0.65, deep) * 0.6), land, l); float ice = max(smoothstep(0.93, 0.965, al + 0.05 * (f - 0.5)), y < -0.87 ? l : 0.0);
+    if (surf == 4) { float lon = degrees(atan(-r.z, r.x)); if (y > 0.86 && lon > -58.0 && lon < -20.0) ice = max(ice, l); }
+    k = mix(k, vec3(0.82, 0.87, 0.93), ice); vec3 d = n * vec3(2.6, 4.4, 2.6); cloud = smoothstep(0.50, 0.74, fbm(d + fbm(n * 3.5 + 9.0, 4) * 1.5, 7)) * (1.0 - calm);
+    wet = (1.0 - l) * (1.0 - ice); return k; }
+  if (surf == 5) { vec3 d = n * vec3(1.5, 3.8, 1.5); return mix(c[0], c[1], smoothstep(0.28, 0.72, fbm(d + fbm(n * 2.5, 5) * 1.7 * (1.0 - calm), 6))); }
+  if (surf == 7) { float v = fbm(n * 1.6 + fbm(n * 3.0, 5) * 1.8, 6), k = pow(1.0 - abs(sin((n.x + n.y * 0.7 + v * 5.0) * 2.6)), 5.0); return mix(c[1], c[0], clamp(k * 0.85 + smoothstep(0.55, 0.8, v) * 0.35, 0.0, 1.0)); }
+  vec3 d = r + vec3(0.13, 0.4, 0.21); float rings = length(d.yz + 0.12 * (fbm(d * vec3(0.6, 1.5, 1.5) + seed, 4) - 0.5) * 4.0) * 9.0, f = fract(rings), fibre = fbm(d * vec3(2.5, 45, 45), 4);
+  return mix(c[1], c[0], clamp(smoothstep(0.1, 0.95, f) * smoothstep(1.0, 0.95, f) * 0.75 + (fibre - 0.5) * 1.1 + 0.15, 0.0, 1.0)); }
+vec3 bumpy(vec3 p, vec3 n, float wet) { if (bump <= 0.0 || surf == 0 || surf == 2 || surf == 7) return n;
+  vec3 a = normalize(cross(n, abs(n.y) < 0.9 ? vec3(0, 1, 0) : vec3(1, 0, 0))), b = cross(n, a), at = p + seed * 7.3; float e = max(px * 0.7, 0.002), h = height(at);
+  return normalize(n - (a * (height(at + a * e) - h) + b * (height(at + b * e) - h)) / e * bump * (1.0 - wet)); }`;
+const VS = `layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec2 t;
+uniform mat4 M, V, S; uniform mat3 turned; uniform vec3 wide; out vec3 w, m, P, O; out vec2 q; out vec4 s;
+void main() { vec4 g = M * vec4(a, 1); w = g.xyz; m = turned * n; O = n; P = a * wide; q = t; s = S * g; gl_Position = V * g; }`;
+const surfaces = ["bands", "rock", "fire", "land", "earth", "clouds", "dust", "marble", "wood"];
+const solid = program(VS, `in vec3 w, m, P, O; in vec2 q; in vec4 s; out vec4 o;
+uniform mat3 turned; uniform vec3 color, sun, eye, fog, lamp, air; uniform vec4 balls[24], hoops[4], ways[4]; uniform int nballs, nhoops; uniform float dusty[4];
+uniform float dust, shine, metal, glow, far, words, alpha, edge, near, time, hole, baked; uniform sampler2DShadow dark; uniform sampler2D pic; uniform samplerCube skin, relief;
+${CLOUDS}
+${COVER}
+// How much stuff the ring of a planet has, from its inner (0) to its outer edge (1).
+float grains(float x, float fw) { if (x < 0.0 || x > 1.0) return 0.0;
+  float d = mix(0.10, 0.34, smoothstep(0.0, 0.26, x)); d = mix(d, 0.93, smoothstep(0.26, 0.29, x)); d = mix(d, 0.05, smoothstep(0.675, 0.69, x)); d = mix(d, 0.70, smoothstep(0.745, 0.76, x)); d *= 1.0 - 0.9 * smoothstep(0.012, 0.005, abs(x - 0.93));
+  float fine = 0.5 * (noise(vec3(x * 60.0, seed, 1)) - 0.5) + 0.5 * (noise(vec3(x * 170.0, seed, 2)) - 0.5) * smoothstep(0.012, 0.003, fw);
+  return clamp(d * (1.0 + fine * (1.0 - calm)), 0.0, 1.0) * smoothstep(0.0, 0.02, x) * smoothstep(1.0, 0.99, x); }
+// How much of the lamp a point sees past balls and flat rings.
+float seen() {
+  float k = 1.0, far = distance(lamp, w); vec3 l = (lamp - w) / far;
+  for (int i = 0; i < nballs; i++) { vec3 c = balls[i].xyz - w; float r = balls[i].w, x = dot(c, l); if (x < 0.0 || x > far || dot(c, c) < r * r * 1.03) continue;
+    k *= smoothstep(r * 0.94, r * 1.05, length(c - l * x)); }
+  for (int i = 0; i < nhoops; i++) { float x = dot(hoops[i].xyz - w, ways[i].xyz) / dot(l, ways[i].xyz), r = distance(w + l * x, hoops[i].xyz), R = hoops[i].w, e = R * 0.012; if (x < R * 0.03 || x > far) continue;
+    k *= 1.0 - (dusty[i] > 0.5 ? 0.9 * grains((r - ways[i].w) / (R - ways[i].w), 0.004) : 0.75 * smoothstep(ways[i].w - e, ways[i].w + e, r) * (1.0 - smoothstep(R - e, R + e, r))); }
+  return k;
+}
+vec3 around(vec3 d) { return mix(vec3(0.16, 0.15, 0.17), vec3(0.42, 0.46, 0.55), smoothstep(-0.25, 0.6, d.y)); }
+// What a smooth surface mirrors: a dark floor, a bright horizon, a soft light above.
+vec3 mirror(vec3 d) { return mix(vec3(0.07, 0.065, 0.06), vec3(0.62, 0.62, 0.64), smoothstep(-0.12, 0.10, d.y)) + vec3(1.1, 1.05, 1.0) * smoothstep(0.55, 0.85, d.y); }
+void main() {
+  if (words > 0.5 && texture(pic, q).a < 0.5) discard;
+  vec3 l = near > 0.5 ? normalize(lamp - w) : sun, N = normalize(m), E = normalize(eye - w); if ((words > 0.5 || dust > 0.5) && dot(N, E) < 0.0) N = -N;
+  vec3 ink = color; float A = alpha, wet = 0.0, still = 0.0, rough = mix(0.95, 0.16, clamp(shine, 0.0, 1.0)); px = length(fwidth(P));
+  if (surf == 6 || dust > 0.5) { float x = (length(P.xy) - hole) / (1.0 - hole), k = surf == 6 ? grains(x, fwidth(x)) : 1.0; if (k < 0.01) discard; A *= clamp(k * 1.04, 0.0, 0.97); if (surf == 6) ink = mix(c[0], c[1], smoothstep(0.1, 0.9, k)); }
+  else if (surf >= 0) { vec3 n = normalize(O);
+    if (baked > 0.5) { vec3 v = normalize(P); vec4 a = texture(skin, v), b = texture(relief, v); ink = a.rgb; wet = a.a; n = normalize(b.xyz * 2.0 - 1.0);
+      if (surf == 3 || surf == 4) still = texture(relief, vec3(v.x * cos(time * 0.012) + v.z * sin(time * 0.012), v.y, v.z * cos(time * 0.012) - v.x * sin(time * 0.012))).a;
+      if (surf == 2) { float w = time * 0.02, x = cos(w), y = sin(w); vec4 d = texture(skin, vec3(v.y * x - v.z * y, v.z * x + v.y * y, v.x)); ink = vec3((ink.rg + d.rg - 1.0) * 0.75 + 0.5, ink.b); } }
+    else { ink = cover(P, wet, still); n = bumpy(P, n, wet); }
+    if (still > 0.0) { ink = mix(ink, vec3(0.92), still * 0.92); wet *= 1.0 - still; n = mix(n, normalize(O), still * 0.8); }
+    if (surf == 2) { float k = smoothstep(0.28, 0.72, ink.r * 0.55 + ink.g * 0.45); ink = mix(c[0] * 0.75, c[1], k) * (0.8 + 0.9 * k * k) * (1.0 - 0.75 * smoothstep(0.30, 0.24, ink.b)); }
+    N = normalize(turned * n); }
+  if (painted > 0.5 && surf < 0) ink = color * pow(texture(pic, vec2(1.0 - q.x, q.y)).rgb, vec3(2.2));
+  vec3 H = normalize(l + E); float NE = max(dot(N, E), 0.001), NL = max(dot(N, l), 0.0), lit = 0.0;
+  vec3 z = s.xyz / s.w * 0.5 + 0.5;
+  if (near > 0.5) lit = seen();
+  else if (z.z > 1.0 || any(lessThan(z.xy, vec2(0))) || any(greaterThan(z.xy, vec2(1)))) lit = 1.0;
+  else for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) lit += texture(dark, vec3(z.xy + vec2(i, j) / 1700.0, z.z - 0.0022)) / 9.0;
+  float d = NL * lit; if (dust > 0.5) d = lit * (dot(m, l) * dot(m, E) > 0.0 ? 0.70 : 0.30);
+  // Balls close by keep some of the sky away.
+  float open = 1.0; if (near < 0.5) for (int i = 0; i < nballs; i++) { vec3 v = balls[i].xyz - w; float r = balls[i].w, D = dot(v, v); if (D > r * r * 1.02) open *= 1.0 - clamp(dot(N, v) / sqrt(D), 0.0, 1.0) * r * r / D; }
+  float dim = near > 0.5 ? 0.17 : 1.0; vec3 base = mix(vec3(0.04), ink, metal), F = base + (max(vec3(1.0 - rough), base) - base) * pow(1.0 - NE, 5.0);
+  float r2 = rough * rough, a2 = r2 * r2, nh = max(dot(N, H), 0.0), q1 = nh * nh * (a2 - 1.0) + 1.0, G = 0.25 / max(mix(NL * NE * 2.0, NL + NE, r2) * 0.5, 0.02);
+  vec3 x = ink * (1.0 - metal) * (around(N) * 0.85 * dim * open + d * 1.35) + min(a2 / (3.14159 * q1 * q1) * G, 12.0) * (base + (1.0 - base) * pow(1.0 - max(dot(H, E), 0.0), 5.0)) * d * 1.6 * step(0.001, shine + metal);
+  x += F * mix(mirror(reflect(-E, N)), around(N), clamp(rough * 1.2 - 0.15, 0.0, 1.0)) * dim * open * mix(shine, 1.0, metal) * 1.1;
+  if (wet > 0.0) x += wet * d * vec3(1.0, 0.93, 0.82) * (0.35 * pow(nh, 140.0) + 0.07 * pow(nh, 14.0));
+  x += air * (0.08 + pow(1.0 - NE, 3.0) * 1.1) * smoothstep(-0.25, 0.5, dot(normalize(m), l)) * lit;
+  vec3 fire = surf == 2 ? ink * 2.1 * mix(0.55, 1.12, pow(NE, 0.55)) : ink * 1.3; x = mix(x, fire * max(glow, 1.0), min(glow, 1.0));
+  x = mix(x, fog, far > 0.0 ? smoothstep(far * 0.4, far, distance(eye, w)) : 0.0);
+  if (edge > 0.0) A *= 1.0 - smoothstep(edge * 0.3, edge, length(w.xz));
+  o = vec4(x * A, A);
+}`);
+const baker = program(FULL, `in vec2 q; layout(location=0) out vec4 o; layout(location=1) out vec4 r; uniform int side; uniform float fine; ${CLOUDS}
+${COVER}
+void main() { vec2 u = q * 2.0 - 1.0; vec3 d = normalize(side == 0 ? vec3(1, -u.y, -u.x) : side == 1 ? vec3(-1, -u.y, u.x) : side == 2 ? vec3(u.x, 1, u.y) : side == 3 ? vec3(u.x, -1, -u.y) : side == 4 ? vec3(u.x, -u.y, 1) : vec3(-u.x, -u.y, -1));
+  px = fine; float wet, cloud; vec3 k = cover(d, wet, cloud); o = vec4(k, wet); r = vec4(bumpy(d, d, wet) * 0.5 + 0.5, cloud); }`);
+const shade = program(VS, "in vec2 q; uniform sampler2D pic; uniform float words; void main() { if (words > 0.5 && texture(pic, q).a < 0.5) discard; }");
+// The rest of the picture: what is far away, stars, light around things, lines, and what a camera adds.
+const back = program(FULL, `in vec2 q; out vec4 o; uniform vec3 top, low, X, Y, Z; uniform vec2 lens; uniform float milky; ${CLOUDS} ${TONE}
+void main() { vec3 c = untone(pow(mix(low, top, q.y), vec3(2.2)));
+  if (milky > 0.0) { vec3 d = normalize(X * (q.x - 0.5) * lens.x + Y * (q.y - 0.5) * lens.y - Z); float band = exp(-pow(dot(d, normalize(vec3(0.35, 0.79, 0.5))) * 3.4, 2.0)), a = fbm(d * 3.0 + 4.0, 6), b = fbm(d * 7.0 + a * 2.0, 5);
+    c += milky * band * (mix(vec3(0.008, 0.012, 0.024), vec3(0.030, 0.024, 0.024), b) * smoothstep(0.34, 0.75, a) - 0.004 * smoothstep(0.5, 0.7, b)); }
+  o = vec4(max(c, 0.0), 1); }`);
+const dots = program("layout(location=0) in vec4 a; layout(location=1) in vec3 n; uniform mat4 V; uniform float one; out vec3 k; void main() { gl_Position = V * vec4(a.xyz, 0); gl_Position.z = gl_Position.w * 0.99999; gl_PointSize = max(a.w * one, 2.0); k = n * min(1.0, a.w * one / 2.0); }",
+  "in vec3 k; out vec4 o; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; o = vec4(k * exp(-dot(p, p) * 5.0) * smoothstep(1.0, 0.6, length(p)), 0); }");
+const halo = program("uniform mat4 V; uniform vec3 at, X, Y; uniform float size; out vec2 p; void main() { p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0; gl_Position = V * vec4(at + (X * p.x + Y * p.y) * size, 1); }",
+  `in vec2 p; out vec4 o; uniform vec3 color, way; uniform float wide, air; void main() { float x = length(p) * wide; if (x > wide) discard; float y = max(x, 1.0);
+  if (air > 0.5) { o = vec4(color * exp(-(y - 1.0) * 38.0) * smoothstep(-0.35, 0.6, dot(vec3(p / max(length(p), 0.001), 0), way)) * smoothstep(wide, 1.0, x), 0); return; }
+  o = vec4(color * (0.62 / (y * y * y) + 0.065 / y) * (1.0 - smoothstep(wide * 0.25, wide, x)), 0); }`);
+const wire = program("layout(location=0) in vec4 a; layout(location=1) in vec4 n; layout(location=2) in vec2 e; out vec4 k; out vec2 q; void main() { gl_Position = a; k = n; q = e; }",
+  "in vec4 k; in vec2 q; out vec4 o; void main() { float a = k.a * clamp(q.y * 0.5 + 0.5 - abs(q.x), 0.0, 1.0); o = vec4(k.rgb * a, a); }");
+const LOOP = 384, loop = program(`uniform mat4 V; uniform vec3 at, X, Y; uniform float lead, fade, wide, alpha, close; uniform vec2 size; uniform vec3 color; out vec4 k; out vec2 q;
+vec4 spot(int i) { float a = lead - float(i) / ${LOOP}.0 * 6.2831853; return V * vec4(at + X * cos(a) + Y * sin(a), 1); }
+void main() { int n = gl_VertexID % 6, i = gl_VertexID / 6, e = n == 1 || n == 2 || n == 4 ? 1 : 0; float side = n == 0 || n == 1 || n == 3 ? 1.0 : -1.0, r = wide * 0.5 + 1.0;
+  vec4 a = spot(i + e - 1), p = spot(i + e), b = spot(i + e + 1), z = spot(i + 1 - e); k = vec4(color, alpha * (1.0 - fade + fade * exp(-float(i + e) / ${LOOP}.0 * 7.0))); q = vec2(side * r, wide);
+  if (min(min(a.w, b.w), min(p.w, z.w)) < 0.02 || min(spot(i - 1).w, spot(i + 2).w) < 0.02) { gl_Position = vec4(2, 2, 2, 1); return; }
+  k.a *= smoothstep(0.04, 0.3, p.w / close); // what passes right in front of the camera would be a wide stripe
+  vec2 d = (b.xy / b.w - a.xy / a.w) * size; d /= max(length(d), 1e-6); gl_Position = p + vec4(vec2(-d.y, d.x) * side * r * 2.0 / size * p.w, 0, 0); }`,
+  "in vec4 k; in vec2 q; out vec4 o; void main() { float a = k.a * clamp(q.y * 0.5 + 0.5 - abs(q.x), 0.0, 1.0); o = vec4(k.rgb * a, a); }");
+const copy = program(FULL, "in vec2 q; out vec4 o; uniform sampler2D a; uniform float k; void main() { o = texture(a, q) * k; }");
+const less = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a; uniform float over; void main() { vec2 d = 0.5 / vec2(textureSize(a, 0)); vec3 c = vec3(0);
+  for (int i = 0; i < 4; i++) c += texture(a, q + d * 2.0 * (vec2(i & 1, i >> 1) - 0.5) * 1.5).rgb * 0.25; float m = max(c.r, max(c.g, c.b)); o = vec4(over > 0.0 ? c * min(max(m - over, 0.0) / max(m, 0.001), 8.0 / max(m, 0.001)) : c, 1); }`);
+const more = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a; void main() { vec2 d = 1.0 / vec2(textureSize(a, 0)); vec3 c = vec3(0);
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c += texture(a, q + vec2(i, j) * d).rgb * float((2 - abs(i)) * (2 - abs(j))) / 16.0; o = vec4(c, 1); }`);
+const finish = program(FULL, `in vec2 q; out vec4 o; uniform sampler2D a, b; uniform vec4 look; uniform float n, tall; ${CLOUDS} ${TONE}
+void main() { vec3 c = (texture(a, q).rgb + texture(b, q).rgb * look.x) * look.w; vec2 v = (q - 0.5) * vec2(tall, 1); c *= 1.0 - look.y * smoothstep(0.35, 1.15, length(v)); c = pow(tone(c), vec3(1.0 / 2.2));
+  vec3 r = spot3(ivec3(gl_FragCoord.xy, n)); o = vec4(c + (r.x + r.y - 1.0) / 255.0 + look.z * (r.z - 0.5) * 0.12, 1); }`);
+
+const shapes = {};
+const shape = (name, make) => shapes[name] ||= (() => {
+  const v = make(), a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  [[3, 0], [3, 12], [2, 24]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
+  return {a, n: v.length / 8}; })();
+// A surface over a grid: f(u, v) gives position and normal.
+const grid = (nu, nv, f) => { const o = []; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++)
+  for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / nu, v = (j + b) / nv; o.push(...f(u, v), u, v); } return o; };
+const T = 2 * PI;
+const disc = (y, up, r = 0.5) => grid(48, 1, (u, v) => [r * v * cos(u * T), y, r * v * sin(u * T), 0, up, 0]);
+const makers = {
+  box: () => [[0, 1, 2, 1], [0, 1, 2, -1], [1, 2, 0, 1], [1, 2, 0, -1], [2, 0, 1, 1], [2, 0, 1, -1]].flatMap(([i, j, k, s]) => grid(1, 1, (u, v) => {
+    const p = [0, 0, 0], n = [0, 0, 0]; p[i] = u - 0.5; p[j] = v - 0.5; p[k] = s / 2; n[k] = s; return [...p, ...n]; })
+    // Pictures stand upright on the sides, and face the front on the top.
+    .map((x, at, all) => { const q = at % 8; if (q < 6) return x; const u = all[at - q + 6], v = all[at - q + 7];
+      return q == 6 ? [s > 0 ? v : 1 - v, 1 - v, s > 0 ? 1 - u : u][k] : [1 - u, s > 0 ? u : 1 - u, 1 - v][k]; })),
+  ball: (n = 64) => grid(n * 2, n, (u, v) => { const n = [sin(v * PI) * cos(u * T), cos(v * PI), sin(v * PI) * sin(u * T)]; return [...n.map(x => x / 2), ...n]; }),
+  tube: () => [...grid(48, 1, (u, v) => [0.5 * cos(u * T), v - 0.5, 0.5 * sin(u * T), cos(u * T), 0, sin(u * T)]), ...disc(0.5, 1), ...disc(-0.5, -1)],
+  cone: () => [...grid(48, 8, (u, v) => [0.5 * (1 - v) * cos(u * T), v - 0.5, 0.5 * (1 - v) * sin(u * T), cos(u * T) * 0.894, 0.447, sin(u * T) * 0.894]), ...disc(-0.5, -1)],
+  ring: (h = 0.2) => grid(192, 16, (u, v) => { const a = u * T, b = v * T, r = 0.5 - h / 2 + h / 2 * cos(b); return [r * cos(a), r * sin(a), h / 2 * sin(b), cos(b) * cos(a), cos(b) * sin(a), sin(b)]; }),
+  hoop: (h = 0.2) => grid(256, 1, (u, v) => { const r = 0.5 - h * (1 - v), a = u * T; return [r * cos(a), r * sin(a), 0, 0, 0, 1]; }),
+  plane: () => grid(1, 1, (u, v) => [u - 0.5, 0.5 - v, 0, 0, 0, 1]),
+};
+
+let things, view;
+const three = v => Array.isArray(v) ? v : [v, v, v];
+const add = kind => (o = {}) => { things.push({kind, at: [0, 0, 0], turn: [0, 0, 0], size: 1, color: "#fff", shine: 0.5, glow: 0, alpha: 1, ...o}); };
+const box = add("box"), ball = add("ball"), tube = add("tube"), cone = add("cone"), ring = add("ring");
+const floor3d = (o = {}) => { things.push({kind: "box", at: [0, (o.y ?? 0) - 0.05, 0], turn: [0, 0, 0], size: [200, 0.1, 200], color: "#334", shine: 0, glow: 0, alpha: 1, edge: 40, ...o}); };
+const camera = (at, to = [0, 0, 0], angle = 40) => { view.eye = at; view.to = to; view.angle = angle; };
+const sun = (...v) => { view.sun = Array.isArray(v[0]) ? v[0] : v; };
+// How the camera draws: bloom (light that spills from bright things), vignette, grain, exposure, blur of
+// moving things (0 to 1), and aperture (what is not at the place the camera looks at gets soft).
+const film = o => { Object.assign(view.film, o); };
+// A place on a circle around `at`, counterclockwise seen from above, and the line of that circle. With
+// `lead`, the angle where something is, the line is bright behind it and fades. `width` is in pixels of 1080.
+const around = (r, a, at = [0, 0, 0], turn) => { const p = [r * cos(a), 0, -r * sin(a)], m = turn && place([0, 0, 0], turn, [1, 1, 1]); return at.map((v, i) => v + (m ? p[0] * m[i] + p[2] * m[8 + i] : p[i])); };
+const line = (points, o = {}) => { view.lines.push({color: "#fff", width: 2.5, alpha: 1, glow: 1, ...o, points}); };
+const orbit = (r, o = {}) => { view.orbits.push({r, color: "#fff", width: 2.5, alpha: 0.8, glow: 1, fade: o.lead === undefined ? 0 : 0.86, lead: 0, at: [0, 0, 0], turn: [0, 0, 0], ...o}); };
+// The camera's way through places at times: [[time, at, to, angle], ...], without a stop in between.
+const fly = (now, keys) => { const flat = keys.map(k => [...k[1], ...(k[2] || [0, 0, 0]), k[3] ?? 40]), n = keys.length; let i = 0; while (i < n - 2 && now >= keys[i + 1][0]) i++;
+  if (n < 2) return camera(flat[0].slice(0, 3), flat[0].slice(3, 6), flat[0][6]);
+  const at = j => keys[j][0], h = at(i + 1) - at(i), k = clamp((now - at(i)) / h), slope = (j, c) => { if (j == 0 || j == n - 1) return 0; const a = (flat[j][c] - flat[j - 1][c]) / (at(j) - at(j - 1)), b = (flat[j + 1][c] - flat[j][c]) / (at(j + 1) - at(j)); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
+  const v = flat[i].map((a, c) => { const b = flat[i + 1][c], k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * a + (k3 - 2 * k2 + k) * h * slope(i, c) + (3 * k2 - 2 * k3) * b + (k3 - k2) * h * slope(i + 1, c); });
+  camera(v.slice(0, 3), v.slice(3, 6), v[6]); };
+const lamp = (...v) => { view.lamp = Array.isArray(v[0]) ? v[0] : v; };
+// Where a point of the 3D world is in the picture, for `title`.
+const project = at => { const z = unit(sub(view.eye, view.to)), x = unit(cross(abs(z[1]) > 0.999 ? [0, 0, 1] : [0, 1, 0], z)), y = cross(z, x), g = sub(at, view.eye), far = -dot(g, z), k = 0.5 / tan(view.angle * PI / 360) / max(far, 0.001);
+  return {x: 0.5 + dot(g, x) * k * H / W, y: 0.5 - dot(g, y) * k, alpha: far > 0.05 ? 1 : 0, k}; };
+const background = (a, b = a) => { view.back = [a, b]; };
+const pictures = {};
+// A surface to draw on once, for `ball({paint: name})`. Pictures work too.
+const skins = {};
+const texture = c => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const e = gl.getExtension("EXT_texture_filter_anisotropic"); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
+// Ready surfaces are worked out for every pixel, so they stay sharp however near the camera is.
+const usual = {bands: ["#a0643a", "#f0e2c6"], rock: ["#5e5853", "#b9aea2"], fire: ["#f2801a", "#ffdf8a"], land: ["#08264f", "#1d6a94", "#3f6b2c", "#b8945c"], earth: ["#061f47", "#17587f", "#35602a", "#b18a55"], clouds: ["#b98645", "#f6e2b4"], dust: ["#6b5a45", "#dcc6a0"], marble: ["#4a4d57", "#f2efe9"], wood: ["#5b3216", "#b9793f"]};
+const paint = (name, draw, colors, o = {}) => { if (skins[name]) return;
+  if (typeof draw == "string") { if (!usual[draw]) throw Error(`no surface ${draw}; there are ${surfaces.join(", ")}`); if (draw == "land" && colors && colors.length < 4) throw Error("land needs 4 colors: deep, shallow, green, dry");
+    const all = colors || usual[draw]; skins[name] = {surf: surfaces.indexOf(draw), n: all.length, colors: [0, 1, 2, 3].flatMap(i => rgb(all[min(i, all.length - 1)])), calm: o.calm ?? 0, seed: o.seed ?? 0, bump: o.bump ?? 1}; return; }
+  const c = new OffscreenCanvas(2048, 1024), x = c.getContext("2d"); draw(x, 2048, 1024); skins[name] = texture(c); };
+// Clouds of numbers from 0 to 1, without repeats; about 0.5 in the middle.
+const spot = (x, y, z) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const noise = (x, y = 0, z = 0) => { let sum = 0, k = 0.5; for (let o = 0; o < 6; o++, k /= 2, x = x * 2.03 + 17, y = y * 2.03 + 5, z = z * 2.03 + 11) {
+  const i = floor(x), j = floor(y), l = floor(z), f = x - i, g = y - j, e = z - l, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g), c = e * e * (3 - 2 * e), row = (j, l) => mix(spot(i, j, l), spot(i + 1, j, l), a);
+  sum += k * mix(mix(row(j, l), row(j + 1, l), b), mix(row(j, l + 1), row(j + 1, l + 1), b), c); } return sum / 0.984375; };
+const skin = name => { if (!skins[name] && !images[name]) throw Error(`no paint or picture ${name}`); return skins[name] ||= texture(images[name]); };
+// Letters with depth: many thin layers cut out of a picture of the text.
+const text3d = (text, o = {}) => {
+  const key = text + (o.font || ""), pic = pictures[key] ||= (() => {
+    const c = document.createElement("canvas"), x = c.getContext("2d"), f = o.font || "900 256px 'Avenir Next', 'Helvetica Neue', Arial, sans-serif";
+    x.font = f; const size = parseFloat(f.match(/(\d+)px/)[1]); c.width = max(1, Math.ceil(x.measureText(text).width + 24)); c.height = Math.ceil(size * 1.3);
+    x.font = f; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(text, 12, c.height / 2);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return {t, w: c.width / size, h: c.height / size}; })();
+  const s = o.size ?? 1, depth = o.depth ?? 0.25, n = 28, turn = o.turn || [0, 0, 0], at = o.at || [0, 0, 0];
+  const r = place([0, 0, 0], turn, [1, 1, 1]);
+  for (let i = 0; i < n; i++) { const z = (i / (n - 1) - 0.5) * depth * s, front = i == n - 1 || i == 0;
+    things.push({kind: "plane", at: [at[0] + r[8] * z, at[1] + r[9] * z, at[2] + r[10] * z], turn, size: [pic.w * s, pic.h * s, 1], pic: pic.t, shine: front ? 0.5 : 0, glow: o.glow ?? 0, alpha: 1,
+      color: front ? o.color || "#fff" : o.side || o.color || "#fff", dim: front ? 1 : 0.45}); }
+};
+
+// Titles and other flat drawing go on `ctx`, above the 3D.
+const title = (text, o = {}) => {
+  const size = (o.size ?? 0.1) * H; ctx.save(); ctx.globalAlpha = clamp(o.alpha ?? 1); ctx.font = `${o.weight ?? 700} ${size}px ${o.font ?? "'Avenir Next', 'Helvetica Neue', Arial, sans-serif"}`;
+  ctx.textAlign = o.align ?? "center"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color ?? "#fff"; ctx.shadowColor = "#0008"; ctx.shadowBlur = size * 0.2;
+  String(text).split("\n").forEach((l, i) => ctx.fillText(l, (o.x ?? 0.5) * W, (o.y ?? 0.15) * H + i * size * 1.2)); ctx.restore();
+};
+const picture = (name, o = {}) => { const i = images[name]; if (!i) throw Error("no picture " + name); const w = (o.w ?? 0.5) * W, h = o.h ? o.h * H : w * i.height / i.width;
+  ctx.save(); ctx.globalAlpha = clamp(o.alpha ?? 1); ctx.drawImage(i, (o.x ?? 0.5) * W - w / 2, (o.y ?? 0.5) * H - h / 2, w, h); ctx.restore(); };
+
+const N = 2048, depth = gl.createTexture(), fbo = gl.createFramebuffer();
+gl.bindTexture(gl.TEXTURE_2D, depth); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, N, N);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+// Pictures with more light than a screen can show, so that bright things can shine.
+const HDR = gl.getExtension("EXT_color_buffer_float") ? gl.RGBA16F : gl.RGBA8, about = gl.getExtension("WEBGL_debug_renderer_info");
+// Without a graphics chip every picture costs seconds, so fewer are mixed.
+const slow = /swiftshader|llvmpipe|software/i.test(about ? gl.getParameter(about.UNMASKED_RENDERER_WEBGL) : ""), FEW = slow ? 2 : 8, SIDES = 1;
+const sheet_of = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, HDR, w, h);
+  for (const [k, v] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[v]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f, w, h}; };
+const raw = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, raw);
+for (const [kind, at] of [[HDR, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SIDES > 1 ? SIDES : 0, kind, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); }
+const once = sheet_of(W, H), sum = sheet_of(W, H), blooms = []; for (let w = W >> 1, h = H >> 1; blooms.length < 7 && min(w, h) > 5; w >>= 1, h >>= 1) blooms.push(sheet_of(w, h));
+const far_off = sheet_of(W >> 1, H >> 1), nothing = gl.createVertexArray(), loose = gl.createVertexArray(), ink = gl.createBuffer();
+gl.bindVertexArray(loose); gl.bindBuffer(gl.ARRAY_BUFFER, ink); [[4, 0], [4, 16], [2, 32]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); });
+const full = (p, to, from, set = () => {}) => { gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? to.w : W, to ? to.h : H); gl.activeTexture(gl.TEXTURE1); if (from) { gl.bindTexture(gl.TEXTURE_2D, from.t); gl.uniform1i(p.u("a"), 1); } set(p); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+// The coasts of the Earth, 720 by 360, one bit for a place: from the GLOBE elevation data of NOAA.
+let coasts = null;
+const world_map = async () => { const b = Uint8Array.from(atob(COASTS), c => c.charCodeAt(0)), d = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  const c = new Uint8Array(720 * 360); for (let i = 0; i < c.length; i++) c[i] = (d[i >> 3] >> (7 - i % 8) & 1) * 255;
+  coasts = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, coasts); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 720, 360, 0, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
+// The surface of a ball, worked out once for all directions, as fine as the ball is large on the screen.
+const cube = (kind, n) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); gl.texStorage2D(gl.TEXTURE_CUBE_MAP, floor(Math.log2(n)) + 1, kind, n, n); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const e = gl.getExtension("EXT_texture_filter_anisotropic"); if (e) gl.texParameterf(gl.TEXTURE_CUBE_MAP, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
+const plain = (g, k) => { gl.uniform3fv(g.u("c"), k.colors); gl.uniform1i(g.u("surf"), k.surf); gl.uniform1f(g.u("painted"), k.n); for (const x of ["calm", "seed", "bump"]) gl.uniform1f(g.u(x), k[x]); };
+const bake = (k, wide) => { const n = wide < 180 ? 256 : wide < 1000 || slow ? 1024 : 2048; if (k.size >= n) return; if (k.size) { gl.deleteTexture(k.skin); gl.deleteTexture(k.relief); }
+  k.size = n; k.skin = cube(k.surf == 2 ? gl.RGBA8 : gl.SRGB8_ALPHA8, n); k.relief = cube(gl.RGBA8, n); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, n, n); gl.useProgram(baker.p); plain(baker, k); gl.uniform1i(baker.u("map"), 2); gl.uniform1f(baker.u("fine"), 2 / n); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, coasts); gl.bindVertexArray(nothing);
+  for (let i = 0; i < 6; i++) { [k.skin, k.relief].forEach((t, j) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + j, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, t, 0)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.uniform1i(baker.u("side"), i); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  gl.deleteFramebuffer(f); gl.activeTexture(gl.TEXTURE3); for (const t of [k.skin, k.relief]) { gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP); } };
+const big = o => max(...three(o.size));
+// What stands in the light of the lamp: the largest balls, and flat rings that are not just a line.
+const dusty = o => o.kind == "ring" && (o.thick ?? 0.2) >= 0.05 && Array.isArray(o.size) && o.size[2] < o.size[0] * 0.1;
+const shadows = () => {
+  const some = things.filter(o => o.alpha >= 1 && o.glow < 0.5 && o.shadow !== false), b = some.filter(o => o.kind == "ball").sort((a, b) => big(b) - big(a)).slice(0, 24), h = view.lamp ? some.filter(dusty).slice(0, 4) : [];
+  gl.uniform1i(solid.u("nballs"), b.length); gl.uniform1i(solid.u("nhoops"), h.length);
+  if (b.length) gl.uniform4fv(solid.u("balls"), b.flatMap(o => [...o.at, big(o) / 2]));
+  if (h.length) { gl.uniform4fv(solid.u("hoops"), h.flatMap(o => [...o.at, o.size[0] / 2])); gl.uniform4fv(solid.u("ways"), h.flatMap(o => [...place([0, 0, 0], o.turn, [1, 1, 1]).slice(8, 11), o.size[0] * (0.5 - (o.thick ?? 0.2))])); gl.uniform1fv(solid.u("dusty"), h.map(o => o.paint && skin(o.paint).surf == 6 ? 1 : 0)); }
+};
+// Three numbers that fill a square or a disc evenly, one after the other.
+const even = (i, k) => (i * [0.7548777, 0.5698403, 0.3819660][k] + 0.5) % 1;
+const axes = () => { const z = unit(sub(view.eye, view.to)), x = unit(cross(abs(z[1]) > 0.999 ? [0, 0, 1] : [0, 1, 0], z)); return [x, cross(z, x), z]; };
+// Lines as wide as asked for on the screen, cut where they pass behind the camera.
+const lines = V => { const o = []; for (const l of view.lines) { const c = rgb(l.color).map(v => v * 1.3 * l.glow), n = l.points.length, wide = l.width * H / 1080, r = wide / 2 + 1; let last = false;
+  const at = l.points.map(p => { const v = [0, 1, 2, 3].map(r => V[r] * p[0] + V[4 + r] * p[1] + V[8 + r] * p[2] + V[12 + r]); return v; });
+  for (let i = 0; i < n; i++) { const p = at[i], a = at[i > 0 ? i - 1 : 0], b = at[i < n - 1 ? i + 1 : n - 1]; if (min(p[3], a[3], b[3]) < 0.02) { last = false; continue; }
+    let dx = (b[0] / b[3] - a[0] / a[3]) * W, dy = (b[1] / b[3] - a[1] / a[3]) * H, d = sqrt(dx * dx + dy * dy) || 1; dx /= d; dy /= d; const f = i / (n - 1), k = l.alpha * (l.fade ? 1 - l.fade + l.fade * exp(-(1 - f) * 7) : 1);
+    const v = s => [p[0] - s * dy * r * 2 / W * p[3], p[1] + s * dx * r * 2 / H * p[3], p[2], p[3], ...c, k, s * r, wide]; if (!last && o.length) o.push(...o.slice(-10), ...v(1)); o.push(...v(1), ...v(-1)); last = true; } } return o; };
+// One moment, as light. `s` of `count` moments make a frame; each sees a little beside the last one, which
+// smooths edges and shadows.
+const moment = (s, count, soft, time) => {
+  let {eye, to, angle} = view; const f = view.film, sunny = unit(view.sun);
+  if (f.aperture) { const [x, y] = axes(), r = sqrt((s + 0.5) / count) * f.aperture, a = s * 2.39996; eye = eye.map((v, i) => v + (x[i] * cos(a) + y[i] * sin(a)) * r); }
+  { const x = unit(cross(abs(sunny[1]) > 0.99 ? [1, 0, 0] : [0, 1, 0], sunny)), y = cross(sunny, x), r = sqrt((s + 0.5) / count) * soft, a = s * 2.39996; sunny.forEach((v, i) => { sunny[i] = v + (x[i] * cos(a) + y[i] * sin(a)) * r; }); }
+  const reach = max(6, sqrt(dot(sub(eye, to), sub(eye, to))) * 1.2), S = mul(flat(reach, 0.1, reach * 6), lookAt(to.map((v, i) => v + sunny[i] * reach * 3), to)), V = mul(lens(angle, min(0.5, reach * 0.02), max(300, reach * 20)), lookAt(eye, to));
+  const jx = (even(s, 0) - 0.5) * 2 / W, jy = (even(s, 1) - 0.5) * 2 / H; for (let c = 0; c < 4; c++) { V[c * 4] += jx * V[c * 4 + 3]; V[c * 4 + 1] += jy * V[c * 4 + 3]; }
+  const clear = o => o.alpha < 1 || o.edge || dusty(o), away = o => -dot(sub(o.at, eye), sub(o.at, eye)), first = things.filter(o => !clear(o)), then = things.filter(clear).sort((a, b) => (b.edge ? 1 : 0) - (a.edge ? 1 : 0) || away(a) - away(b));
+  const seen = o => { const c = project(o.at); return c.alpha ? big(o) * c.k * H : 9999; };
+  for (const o of things) if (o.kind == "ball") { o.wide = seen(o); const k = o.paint && skin(o.paint); if (k && k.surf !== undefined && k.surf != 6) bake(k, min(o.wide, 2 * W)); }
+  const pass = (g, all) => { for (const o of all) {
+    if (g == shade && (o.alpha < 1 || o.shadow === false)) continue;
+    const hoop = dusty(o), kind = hoop ? "hoop" : o.kind, fine = o.kind == "ball" ? (g == shade || o.wide < 120 ? 16 : o.wide < 420 ? 32 : 64) : o.thick, m = shape(kind + (fine ?? ""), () => makers[kind](fine)), size = three(o.size), sk = o.paint && skin(o.paint), ready = sk && sk.surf !== undefined, face = o.pic || (!ready && sk);
+    gl.uniformMatrix4fv(g.u("M"), false, place(o.at, o.turn, size)); gl.uniform1f(g.u("words"), o.pic ? 1 : 0); if (face) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, face); }
+    if (g == solid) { gl.uniform3fv(g.u("color"), rgb(o.color).map(v => v * (o.dim ?? 1))); for (const k of ["shine", "glow", "alpha", "metal"]) gl.uniform1f(g.u(k), o[k] ?? 0); gl.uniform1f(g.u("edge"), o.edge ?? 0);
+      gl.uniform1f(g.u("dust"), hoop ? 1 : 0); gl.uniform1f(g.u("hole"), hoop ? 1 - 2 * (o.thick ?? 0.2) : 0); gl.uniform3fv(g.u("wide"), o.kind == "ball" || hoop ? [2, 2, 2] : size); 
+      const M = place([0, 0, 0], o.turn, size.map(v => 1 / (v || 1e-6))); gl.uniformMatrix3fv(g.u("turned"), false, [M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]]); if (ready) plain(g, sk); else { gl.uniform1i(g.u("surf"), -1); gl.uniform1f(g.u("painted"), sk ? 1 : 0); }
+      const old = ready && o.kind == "ball" && sk.size; gl.uniform1f(g.u("baked"), old ? 1 : 0); if (old) { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_CUBE_MAP, sk.skin); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_CUBE_MAP, sk.relief); }
+      gl.uniform3fv(g.u("air"), o.air ? rgb(o.air) : [0, 0, 0]); }
+    gl.bindVertexArray(m.a); gl.drawArrays(gl.TRIANGLES, 0, m.n); } };
+  gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  if (!view.lamp) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, N, N); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.useProgram(shade.p); gl.uniform1i(shade.u("pic"), 1); gl.uniformMatrix4fv(shade.u("V"), false, S); pass(shade, things); }
+  const to_raw = {f: raw, w: W, h: H}, [x, y, z] = axes(), tall = 2 * tan(angle * PI / 360), hue = c => rgb(c).map(v => pow(v, 1 / 2.2));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, raw); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
+  if (s == 0) full(back, far_off, null, p => { gl.uniform3fv(p.u("top"), hue(view.back[0])); gl.uniform3fv(p.u("low"), hue(view.back[1])); gl.uniform3fv(p.u("X"), x); gl.uniform3fv(p.u("Y"), y); gl.uniform3fv(p.u("Z"), z); gl.uniform2f(p.u("lens"), tall * W / H, tall); gl.uniform1f(p.u("milky"), view.stars ? view.milky : 0); });
+  full(copy, to_raw, far_off, p => gl.uniform1f(p.u("k"), 1));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  if (view.stars) { const m = shapes["stars" + view.stars] ||= starry(view.stars); gl.useProgram(dots.p); gl.uniformMatrix4fv(dots.u("V"), false, V); gl.uniform1f(dots.u("one"), H / 1080); gl.bindVertexArray(m.a); gl.drawArrays(gl.POINTS, 0, m.n); }
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(solid.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depth); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, coasts);
+  gl.uniform1i(solid.u("dark"), 0); gl.uniform1i(solid.u("pic"), 1); gl.uniform1i(solid.u("map"), 2); gl.uniform1i(solid.u("skin"), 3); gl.uniform1i(solid.u("relief"), 4); gl.uniform1f(solid.u("time"), time);
+  gl.uniformMatrix4fv(solid.u("V"), false, V); gl.uniformMatrix4fv(solid.u("S"), false, S); gl.uniform3fv(solid.u("sun"), unit(sunny)); gl.uniform3fv(solid.u("eye"), eye);
+  gl.uniform3fv(solid.u("fog"), rgb(view.back[1]).map(v => { const y = min(v, 0.97), a = 2.51 - 2.43 * y, b = 0.03 - 0.59 * y; return (sqrt(b * b + 0.56 * y * a) - b) / (2 * a); })); gl.uniform1f(solid.u("far"), view.fog); gl.uniform1f(solid.u("near"), view.lamp ? 1 : 0); gl.uniform3fv(solid.u("lamp"), view.lamp || [0, 0, 0]); shadows();
+  pass(solid, first);
+  // Light around shining things, and air around planets, as a camera sees them; what is nearer covers it.
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  gl.useProgram(halo.p); gl.uniformMatrix4fv(halo.u("V"), false, V); gl.bindVertexArray(nothing);
+  for (const o of things) for (const air of [0, 1]) { if (!(air ? o.air : o.halo)) continue; const r = big(o) / 2, wide = air ? 1.25 : o.halo * 1.8, e = unit(sub(eye, o.at)), a = unit(cross(abs(e[1]) > 0.999 ? [0, 0, 1] : [0, 1, 0], e)), b = cross(e, a), l = view.lamp ? unit(sub(view.lamp, o.at)) : sunny;
+    gl.uniform3fv(halo.u("at"), o.at); gl.uniform3fv(halo.u("X"), a); gl.uniform3fv(halo.u("Y"), b); gl.uniform1f(halo.u("size"), r * wide); gl.uniform1f(halo.u("wide"), wide); gl.uniform1f(halo.u("air"), air); gl.uniform3f(halo.u("way"), dot(l, a), dot(l, b), 0);
+    gl.uniform3fv(halo.u("color"), rgb(air ? o.air : o.color).map(v => v * o.alpha * (air ? 0.75 : 1))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(solid.p);
+  for (const o of then) { gl.depthMask(o.alpha >= 1); pass(solid, [o]); }
+  if (view.orbits.length) { gl.depthMask(false); gl.useProgram(loop.p); gl.bindVertexArray(nothing); gl.uniformMatrix4fv(loop.u("V"), false, V); gl.uniform2f(loop.u("size"), W, H); gl.uniform1f(loop.u("close"), sqrt(dot(sub(eye, to), sub(eye, to))));
+    for (const o of view.orbits) { const m = place([0, 0, 0], o.turn, [1, 1, 1]); gl.uniform3fv(loop.u("at"), o.at); gl.uniform3fv(loop.u("X"), [0, 1, 2].map(i => m[i] * o.r)); gl.uniform3fv(loop.u("Y"), [8, 9, 10].map(i => -m[i] * o.r)); gl.uniform3fv(loop.u("color"), rgb(o.color).map(v => v * 1.3 * o.glow));
+      for (const k of ["lead", "fade", "alpha"]) gl.uniform1f(loop.u(k), o[k]); gl.uniform1f(loop.u("wide"), o.width * H / 1080); gl.drawArrays(gl.TRIANGLES, 0, LOOP * 6); } }
+  if (view.lines.length) { const v = lines(V); if (v.length) { gl.depthMask(false); gl.useProgram(wire.p); gl.bindVertexArray(loose); gl.bindBuffer(gl.ARRAY_BUFFER, ink); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLE_STRIP, 0, v.length / 10); } }
+  gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, raw); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, once.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.blendFunc(gl.ONE, gl.ONE); if (s == 0) { gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } full(copy, sum, once, p => gl.uniform1f(p.u("k"), 1 / count)); gl.disable(gl.BLEND);
+};
+const develop = n => { const f = view.film; gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+  blooms.forEach((b, i) => full(less, b, i ? blooms[i - 1] : sum, p => gl.uniform1f(p.u("over"), i ? 0 : 1.7)));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = blooms.length - 1; i > 0; i--) full(more, blooms[i - 1], blooms[i]); gl.disable(gl.BLEND);
+  full(finish, null, sum, p => { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, blooms[0].t); gl.uniform1i(p.u("b"), 2); gl.uniform4f(p.u("look"), f.bloom * 0.07, f.vignette, f.grain, f.exposure); gl.uniform1f(p.u("n"), n % 97); gl.uniform1f(p.u("tall"), W / H); }); };
+const fog = far => { view.fog = far; };
+// Far away in all directions, so they turn with the camera but never come nearer; most are weak.
+const stars = (n = 6000, milky = 1) => { view.stars = n; view.milky = milky; };
+const starry = n => { const o = []; for (let i = 0; i < n; i++) { const h = rand(i) * 2 - 1, a = rand(i + 0.5) * T, r = sqrt(1 - h * h), b = rand(i + 0.25), k = 0.10 + 0.5 * pow(b, 6) + 3.5 * pow(b, 60), w = rand(i + 0.75), c = [mix(1, 0.62, w), mix(0.80, 0.80, w), mix(0.58, 1.1, w)];
+    o.push(r * cos(a), h, r * sin(a), 4 + 5 * pow(b, 40), ...c.map(v => mix(v, 0.9, 0.3) * k)); }
+  const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), gl.STATIC_DRAW); [[4, 0], [3, 16]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, o); }); return {a, n}; };
+
+const say = text => {
+  const size = H * 0.042; X.font = `600 ${size}px 'Avenir Next', 'Helvetica Neue', Arial, sans-serif`; X.textAlign = "center"; X.textBaseline = "middle";
+  const lines = [""]; for (const w of text.split(" ")) { const l = lines.at(-1), n = l ? l + " " + w : w; if (l && X.measureText(n).width > W * 0.8) lines.push(w); else lines[lines.length - 1] = n; }
+  const w = max(...lines.map(l => X.measureText(l).width)) + size * 1.2, h = lines.length * size * 1.3 + size * 0.5, y = H * 0.93 - h;
+  X.fillStyle = "#000a"; X.beginPath(); X.roundRect((W - w) / 2, y, w, h, size * 0.35); X.fill(); X.fillStyle = "#fff";
+  lines.forEach((l, i) => X.fillText(l, W / 2, y + size * (0.9 + i * 1.3)));
+};
+
+const images = {};
+const codes = scenes.map((s, i) => { try { return new Function("t", "d", "p", "time", s.code); } catch (e) { throw Error(`scene ${i + 1}: ${e.message}`); } });
+let now = -1, said = [];
+const frame = n => {
+  let i = scenes.length - 1; while (i > 0 && n < scenes[i].from) i--;
+  const s = scenes[i], d = s.frames / FPS, t = (n - s.from) / FPS;
+  if (i != now) { if (now >= 0) LX.drawImage(C, 0, 0); now = i; }
+  said = s.said || [];
+  // Everything is made again for each moment, so that what moves is blurred as on film.
+  const make = (at, on) => { things = []; view = {eye: [0, 2, 8], to: [0, 0, 0], angle: 40, sun: [0.5, 0.9, 0.6], back: ["#1b2440", "#0a0d18"], fog: 0, lines: [], orbits: [], film: {bloom: 1, vignette: 0, grain: 0, exposure: 1, blur: 1, aperture: 0}};
+    at = max(0, at); ctx = on; ctx.reset(); ctx.lineCap = ctx.lineJoin = "round"; try { codes[i](at, d, at / d, s.from / FPS + at); } catch (e) { throw Error(`scene ${i + 1}, at ${t.toFixed(2)} s: ${e.message}`); } };
+  make(t, paper);
+  if (things.length || view.stars || view.lines.length || view.orbits.length) {
+    const open = view.film.blur * 0.5 / FPS, end = project(view.to), eye = view.eye, to = view.to; let count = view.film.aperture && !slow ? 32 : FEW;
+    if (open && !slow) { make(t - open, draft); const a = project(to), way = max(abs(a.x - end.x) * W, abs(a.y - end.y) * H, sqrt(dot(sub(eye, view.eye), sub(eye, view.eye))) * end.k * H); count = clamp(Math.ceil(way / 2.5), count, 32); }
+    for (let k = 0; k < count; k++) { make(t - open * (1 - (k + 1) / count), draft); moment(k, count, 0.035, s.from / FPS + t); }
+    develop(n); X.drawImage(G, 0, 0);
+  } else { const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, view.back[0]); g.addColorStop(1, view.back[1]); X.fillStyle = g; X.fillRect(0, 0, W, H); }
+  X.drawImage(O, 0, 0);
+  if (i > 0 && t < 0.4) { X.globalAlpha = 1 - ease(t, 0, 0.4); X.drawImage(L, 0, 0); X.globalAlpha = 1; }
+  for (const c of s.captions) if (t >= c.from && t < c.to) say(c.text);
+};
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const total = scenes.reduce((n, s) => n + s.frames, 0);
+let bytes = [], next = 0, encoder = null, broken = null;
+const take = all => { let n = bytes.reduce((n, b) => n + b.length, 0), a = new Uint8Array(n), at = 0; for (const b of bytes) a.set(b, at), at += b.length;
+  const cut = all ? n : n - n % 3; bytes = cut < n ? [a.slice(cut)] : []; return a.subarray(0, cut).toBase64?.() ?? btoa(Array.from(a.subarray(0, cut), c => String.fromCharCode(c)).join("")); };
+const prepare = async pictures => {
+  await world_map();
+  await Promise.all(Object.entries(pictures).map(async ([k, v]) => { const i = new Image(); i.src = v; await i.decode(); images[k] = i; }));
+  const config = {codec: W * H > 2100000 ? "avc1.640033" : "avc1.64002a", width: W, height: H, bitrate: round(W * H * FPS * 0.16), framerate: FPS, avc: {format: "annexb"}, latencyMode: "quality"};
+  if (typeof VideoEncoder == "undefined" || !(await VideoEncoder.isConfigSupported(config).catch(() => ({}))).supported) return "mjpeg";
+  encoder = new VideoEncoder({output: c => { const b = new Uint8Array(c.byteLength); c.copyTo(b); bytes.push(b); }, error: e => { broken = e; }});
+  encoder.configure(config); return "h264";
+};
+// Draws and encodes some frames; the encoded bytes so far, as base64.
+const work = async count => {
+  for (const end = min(total, next + count); next < end; next++) {
+    frame(next); if (broken) throw broken;
+    if (encoder) { const f = new VideoFrame(C, {timestamp: next * 1e6 / FPS, duration: 1e6 / FPS}); encoder.encode(f, {keyFrame: next % (FPS * 2) == 0}); f.close(); while (encoder.encodeQueueSize > 6) await wait(1); }
+    else bytes.push(new Uint8Array(await (await new Promise(r => C.toBlob(r, "image/jpeg", 0.95))).arrayBuffer()));
+  }
+  if (next == total && encoder) await encoder.flush(); if (broken) throw broken;
+  return {data: take(next == total), done: next == total};
+};
+// Pictures from the whole video in one, each with its scene and time. Small, because an AI pays for every
+// pixel, again at each later step.
+const sheet = n => { const cols = n > 4 ? 3 : 2, w = round(1280 / cols), h = round(w * H / W), c = new OffscreenCanvas(w * cols, h * Math.ceil(n / cols)), x = c.getContext("2d");
+  for (let k = 0; k < n; k++) { const at = floor((k + 0.5) * total / n), s = scenes.findLast(s => at >= s.from), i = scenes.indexOf(s), f = min(s.from + s.frames - 1, max(at, s.from + (i ? 0.4 * FPS : 0)));
+    frame(floor(f)); const X0 = k % cols * w, Y0 = floor(k / cols) * h; x.drawImage(C, X0, Y0, w, h); x.fillStyle = "#000b"; x.fillRect(X0, Y0, 116, 20); x.fillStyle = "#fff"; x.font = "13px sans-serif"; x.fillText(`scene ${i + 1}, ${((f - s.from) / FPS).toFixed(1)} s`, X0 + 6, Y0 + 14); }
+  return c.convertToBlob({type: "image/png"}).then(b => b.arrayBuffer()).then(b => { bytes = [new Uint8Array(b)]; return take(true); }); };
+const still = async n => { frame(n); return C.toDataURL("image/png").split(",")[1]; };
+"""
+
+fn video_new(w: i64, h: i64): Video => Video(w, h, 30, "", "", true, [:], [])
+
+# Adds a scene that lasts as long as its narration, and at least `seconds`.
+fn scene(mut v: Video, says: str, code: str) => scene(mut v, says, code, 0.0)
+fn scene(mut v: Video, says: str, code: str, seconds: f64) =>
+    v.scenes.push(["says": says, "code": code, "seconds": seconds])
+
+# A picture file that scenes can draw with `picture(name, {...})`.
+fn picture(mut v: Video, name: str, path: str) =>
+    let kind = if path.lower().ends_with(".svg") => "svg+xml" else if path.lower().ends_with(".png") => "png" else => "jpeg"
+    if let data = read_base64(path) => v.pictures[name] = "data:image/{kind};base64,{data}"
+    else => panic("cannot read {path}: {error()}")
+
+fn video_sentences(s: str): [str] =>
+    mut out: [str] = []
+    mut part = ""
+    for word in s.split() =>
+        part += if part == "" => word else => " {word}"
+        if word.ends_with(".") || word.ends_with("!") || word.ends_with("?") =>
+            out.push(part)
+            part = ""
+    if part != "" => out.push(part)
+    out
+
+# Runs commands at the same time; false if one of them failed. `say` sometimes
+# never ends when many run, so what is not ready after `seconds` runs once more, alone.
+fn run_all(cmds: [[str]], seconds: f64): bool =>
+    mut ps: [Proc] = []
+    for c in cmds => ps.push(spawn(c) ?? ret false)
+    let end = now() + seconds
+    mut good = true
+    for i, p in ps =>
+        while let line = p.recv(end - now()) => line
+        let late = now() >= end
+        let code = p.close()
+        if late => good = run(cmds[i], "", seconds).ok() && good
+        else if code != 0 => good = false
+    good
+
+fn video_speech(v: Video, text: str, at: str, i: i64): [str] =>
+    write("{at}/{i}.txt", text)
+    if exists("/usr/bin/say") =>
+        mut c = ["/usr/bin/say", "-f", "{at}/{i}.txt", "-o", "{at}/{i}.wav", "--data-format=LEI16@44100"]
+        if v.voice != "" => c.extend(["-v", v.voice])
+        ret c
+    mut c = ["espeak-ng", "-f", "{at}/{i}.txt", "-w", "{at}/{i}.wav"]
+    if v.voice != "" => c.extend(["-v", v.voice])
+    c
+
+fn video_length(path: str): f64? =>
+    let r = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path])
+    if !r.ok() =>
+        set_error(if r.code == 127 => "ffprobe, a part of ffmpeg, was not found" else => "cannot read {path}: {r.err.trim()}")
+        ret none
+    to_f64(r.out.trim())
+
+# Pieces of a sentence for the captions, timed by their length.
+fn video_captions(text: str, from: f64, seconds: f64): [json] =>
+    let most = text.len / (text.len / 62 + 1) + 1    # parts of about the same length
+    mut out: [json] = []
+    mut parts: [str] = []
+    mut part = ""
+    for word in text.split() =>
+        if part != "" && part.len + word.len / 2 > most =>
+            parts.push(part)
+            part = ""
+        part += if part == "" => word else => " {word}"
+    parts.push(part)
+    mut t = from
+    for p in parts =>
+        let d = seconds * f64(p.len) / f64(parts.map(x => x.len).sum())
+        out.push(["text": p, "from": t, "to": t + d])
+        t += d
+    out
+
+# Speaks all sentences at once, then gives every scene its length and captions.
+fn video_plan(v: Video, at: str): [json]? =>
+    if v.voice != "" && exists("/usr/bin/say") =>
+        # `say` uses another voice without a word if it does not know this one.
+        let voices = run(["/usr/bin/say", "-v", "?"]).out.lines()
+        if !voices.any(l => l.starts_with("{v.voice} ")) =>
+            let english = voices.filter(l => l.contains(" en_")).map(l => l.split(" en_")[0].trim())
+            set_error("no voice \"{v.voice}\"; this computer has {english.join(", ")}")
+            ret none
+    mut speech: [[str]] = []
+    for s in v.scenes =>
+        for line in video_sentences(str(s.says)) => speech.push(video_speech(v, line, at, speech.len))
+    if !run_all(speech, 30.0) =>
+        set_error("the voice failed: it needs `say` (macOS) or `espeak-ng`, and a voice that exists")
+        ret none
+    mut plan: [json] = []
+    mut sounds: json = []
+    mut from = 0
+    mut i = 0
+    for s in v.scenes =>
+        mut t = 0.3
+        mut captions: [json] = []
+        mut said: [f64] = []
+        for line in video_sentences(str(s.says)) =>
+            let d = video_length("{at}/{i}.wav")?
+            said.push(t)
+            if v.captions => captions.extend(video_captions(line, t, d))
+            sounds.push(["file": "{at}/{i}.wav", "at": f64(from) / f64(v.fps) + t])
+            t += d + 0.15
+            i += 1
+        let frames = i64(ceil(max(if i > 0 && s.says != "" => t + 0.3 else => 0.5, f64(s.seconds)) * f64(v.fps)))
+        plan.push(["code": s.code, "from": from, "frames": frames, "captions": captions, "said": said, "sounds": sounds])
+        sounds = []
+        from += frames
+    some(plan)
+
+# The first line of a JavaScript error, without where it is in our own script.
+fn video_why(why: str): str =>
+    let line = why.split("\n")[0]
+    if line.starts_with("Error: ") => line[7..] else => line
+
+fn video_page(v: Video, plan: [json], at: str): Screen? =>
+    # `</script` and `<!--` in the code of a scene would end or change the script.
+    let data = str(json(plan)).replace("<", "\\u003c")
+    write("{at}/page.html", "<!doctype html><meta charset=utf-8><script>const W = {v.w}, H = {v.h}, FPS = {v.fps}, scenes = {data};\n{video_script()}</script>")
+    # Without a graphics chip the browser draws 3D itself, if asked. It calls that
+    # unsafe for pages of strangers; this page is ours.
+    let p = web_start("{at}/page.html", false, ["--enable-unsafe-swiftshader"])?
+    if web_eval(p, "typeof prepare", 10.0) == some(json("function")) => ret some(p)
+    set_error(video_why(p.errors().first(e => true) ?? "the page did not start"))
+    p.close()
+    none
+
+# Four soft chords, over and over, as a formula for ffmpeg.
+fn video_calm(): str =>
+    mut parts: [str] = []
+    for i, chord in [[130.8, 196.0, 329.6], [110.0, 220.0, 261.6], [87.3, 220.0, 349.2], [98.0, 196.0, 293.7]] =>
+        let notes = chord.map(f => "sin(2*PI*{f}*t)+0.3*sin(2*PI*{f * 2.0}*t+sin(3*t))").join("+")
+        parts.push("between(mod(t,20),{i * 5},{i * 5 + 5})*({notes})")
+    "0.2*pow(sin(PI*mod(t,5)/5),0.7)*({parts.join("+")})"
+
+fn video_join(v: Video, plan: [json], at: str, kind: str, path: str): bool =>
+    mut cmd = ["ffmpeg", "-y", "-v", "error", "-r", str(v.fps), "-f", kind, "-i", "{at}/video"]
+    mut filter = ""
+    mut names = ""
+    mut n = 1
+    for s in plan =>
+        for x in s.sounds =>
+            cmd.extend(["-i", str(x.file)])
+            let ms = i64(f64(x.at) * 1000.0)
+            filter += "[{n}:a]aresample=48000,adelay={ms}:all=1[a{n}];"
+            names += "[a{n}]"
+            n += 1
+    let seconds = f64(plan.map(s => i64(s.frames)).sum()) / f64(v.fps)
+    if v.music != "" =>
+        if v.music == "calm" => cmd.extend(["-f", "lavfi", "-i", "aevalsrc='{video_calm()}':s=48000:d={seconds}"])
+        else => cmd.extend(["-stream_loop", "-1", "-i", absolute(v.music)])
+        filter += "[{n}:a]aresample=48000,volume=0.15,afade=t=out:st={max(seconds - 1.5, 0.0)}:d=1.5[a{n}];"
+        names += "[a{n}]"
+        n += 1
+    if n > 1 =>
+        filter += "{names}amix=inputs={n - 1}:normalize=0:duration=longest,apad,atrim=0:{seconds},loudnorm=I=-16:TP=-1.5,aresample=48000[a]"
+        cmd.extend(["-filter_complex", filter, "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "160k"])
+    if kind == "h264" => cmd.extend(["-c:v", "copy"]) else => cmd.extend(["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18"])
+    cmd.extend(["-movflags", "+faststart", path])
+    let r = run(cmd)
+    if !r.ok() => set_error("ffmpeg: {if r.code == 127 => "not found" else => r.err.trim()}")
+    r.ok()
+
+fn video_draw(v: Video, p: Screen, at: str): str? =>
+    let kind = str(web_eval(p, "prepare({v.pictures})", 60.0)?)
+    mut data = ""
+    while true =>
+        let r = web_eval(p, "work(120)", 300.0)?
+        data += str(r.data)
+        if r.done == true => break
+    if !write_base64("{at}/video", data) => ret none
+    some(kind)
+
+fn video_make(v: Video, path: str, at: str): json? =>
+    let start = now()
+    let plan = video_plan(v, at)?
+    let spoken = now()
+    let p = video_page(v, plan, at)?
+    let kind = video_draw(v, p, at)
+    let why = error()
+    p.close()
+    if kind == none =>
+        set_error(video_why(why))
+        ret none
+    let drawn = now()
+    if !video_join(v, plan, at, kind!, path) => ret none
+    let frames = plan.map(s => i64(s.frames)).sum()
+    some(json(["path": path, "seconds": f64(frames) / f64(v.fps), "frames": frames,
+        "took": ["voice": spoken - start, "drawing": drawn - spoken, "joining": now() - drawn]]))
+
+# Makes the MP4 file; what was made and how long it took, or none.
+fn save(v: Video, path: str): json? =>
+    if v.scenes.len == 0 || v.w % 2 != 0 || v.h % 2 != 0 =>
+        set_error(if v.scenes.len == 0 => "the video has no scenes" else => "the width and height of a video must be even, not {v.w} x {v.h}")
+        ret none
+    let at = run(["mktemp", "-d"]).out.trim()
+    let r = video_make(v, absolute(path), at)
+    let why = error()
+    run(["rm", "-rf", at])
+    set_error(why)
+    r
+
+# One picture, `t` seconds after the start of scene `n` (the first is 1), as it
+# is in the video. Without a voice on this computer the scene lasts 5 seconds.
+fn frame(v: Video, n: i64, t: f64, path: str): bool =>
+    if n < 1 || n > v.scenes.len =>
+        set_error("there is no scene {n}; the video has {v.scenes.len}")
+        ret false
+    let at = run(["mktemp", "-d"]).out.trim()
+    let s = v.scenes[n - 1]
+    let d = if f64(s.seconds) > 0.0 => f64(s.seconds) else => 5.0
+    mut one = v
+    one.scenes = [s]
+    let plan = video_plan(one, at) ?? [["code": s.code, "from": 0, "frames": i64(d * f64(v.fps)), "captions": []]]
+    mut good = false
+    if let p = video_page(v, plan, at) =>
+        if let png = web_eval(p, "prepare({v.pictures}).then(() => still({i64(t * f64(v.fps))}))", 60.0) => good = write_base64(path, str(png))
+        let why = error()
+        p.close()
+        set_error(video_why(why))
+    let why = error()
+    run(["rm", "-rf", at])
+    set_error(if good => "" else => why)
+    good
+
+# One picture with `n` moments of the whole video, to look at before `save`.
+# Gives the length of the video and, for each scene, its length and when its
+# sentences start.
+fn sheet(v: Video, path: str): json? => sheet(v, path, 12)
+fn sheet(v: Video, path: str, n: i64): json? =>
+    if v.scenes.len == 0 || n < 1 =>
+        set_error("the video has no scenes, or no pictures are wanted")
+        ret none
+    let at = run(["mktemp", "-d"]).out.trim()
+    let r = video_sheet(v, path, n, at)
+    let why = video_why(error())
+    run(["rm", "-rf", at])
+    set_error(why)
+    r
+fn video_sheet(v: Video, path: str, n: i64, at: str): json? =>
+    let plan = video_plan(v, at)?
+    let p = video_page(v, plan, at)?
+    let png = web_eval(p, "prepare({v.pictures}).then(() => sheet({n}))", 120.0)
+    let why = error()
+    p.close()
+    set_error(why)
+    if !write_base64(path, str(png?)) => ret none
+    let seconds = plan.map(s => f64(s.frames) / f64(v.fps))
+    mut scenes: [json] = []
+    for i, s in plan => scenes.push(["seconds": seconds[i], "said": s.said.map(x => to_f64("{f64(x):.2f}")!)])
+    some(json(["seconds": seconds.sum(), "scenes": scenes]))

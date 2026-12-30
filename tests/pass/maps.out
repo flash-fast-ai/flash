@@ -1,0 +1,15 @@
+["a": 3, "b": 2, "c": 1] 3 3
+true false ["b": 2, "c": 1, "z": 9]
+["a": 3, "b": 2, "c": 1] false true
+b 2
+c 1
+z 9
+b
+c
+z
+true 9 none 0
+["b", "c", "z"] 12
+[2: ["hi", "yo"], 3: ["hey"]]
+[:] 0
+3334 100009998 3 false
+['a': true] [true: 'x']

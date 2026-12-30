@@ -1,0 +1,17 @@
+@derive(std.Json)
+struct Order { customer: str, price: f64, qty: f64, paid: bool }
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let orders: Vec<Order> = std.json.decode(std.sys.Fs.read_text("data/orders.json")?)?
+    let totals: Map<str, f64> = Map.new()
+    for o in orders {
+        if o.paid {
+            totals.insert(o.customer.clone(), (totals.lookup(o.customer) ?? 0.0) + o.price * o.qty)
+        }
+    }
+    let ranked = totals.into_entries()
+    ranked.sort_by { a, b => b.1.cmp(a.1) }
+    for (name, total) in ranked[..3] {
+        std.sys.Stdio.write_out("$name: ${std.text.fmt_f64_fixed(total, 2)}\n")?
+    }
+}

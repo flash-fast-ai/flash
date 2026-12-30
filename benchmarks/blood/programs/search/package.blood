@@ -1,0 +1,6 @@
+Package {
+    name: "p_search"
+    src: "."
+    entry: "p_search.main"
+    deps: []
+}

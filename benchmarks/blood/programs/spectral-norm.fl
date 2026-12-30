@@ -1,0 +1,31 @@
+fn a(i, j: i64) => 1.0 / f64((((i + j) * (i + j + 1)) >> 1) + i + 1)
+fn times(u: [f64], mut out: [f64]) =>
+    let n = u.len
+    if n > 1000000000 || n > out.len => panic("too large")
+    for i in 0..n =>
+        mut sum = 0.0
+        for j in 0..n => sum += a(i, j) * u[j]
+        out[i] = sum
+fn times_t(u: [f64], mut out: [f64]) =>
+    let n = u.len
+    if n > 1000000000 || n > out.len => panic("too large")
+    for i in 0..n =>
+        mut sum = 0.0
+        for j in 0..n => sum += a(j, i) * u[j]
+        out[i] = sum
+
+let n = to_i64(args().first(a => true) ?? "2500")!
+mut u = fill(1.0, n)
+mut v = fill(0.0, n)
+mut tmp = fill(0.0, n)
+for i in 0..10 =>
+    times(u, mut tmp)
+    times_t(tmp, mut v)
+    times(v, mut tmp)
+    times_t(tmp, mut u)
+mut uv = 0.0
+mut vv = 0.0
+for i in 0..n =>
+    uv += u[i] * v[i]
+    vv += v[i] * v[i]
+print("{sqrt(uv / vv):.9f}")

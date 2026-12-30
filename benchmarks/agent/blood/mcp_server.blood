@@ -1,0 +1,25 @@
+@derive(std.Json, std.JsonSchema)
+struct Numbers { a: f64, b: f64 }
+
+/// Answers MCP requests, one JSON-RPC message per line.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong, std.json.Bad } {
+    let input = std.io.StdinLineReader.new(std.io.Options.default())
+    while input.next_line()? is .Some(line) {
+        let request = std.json.Cursor.new(line)
+        let .Some(id) = request.get_field("id")? else { continue }
+        let result = match request.field("method")?.as_str()? {
+            "initialize" => """
+                {"protocolVersion":"${request.field("params")?.field("protocolVersion")?.as_str()?}","capabilities":{"tools":{}},"serverInfo":{"name":"calc","version":"1.0"}}
+                """,
+            "tools/list" => """
+                {"tools":[{"name":"add","description":"Add two numbers","inputSchema":${Numbers.json_schema()}}]}
+                """,
+            "tools/call" => {
+                let n: Numbers = request.field("params")?.field("arguments")?.decode()?
+                "{\"content\":[{\"type\":\"text\",\"text\":\"${n.a + n.b}\"}]}"
+            },
+            _ => "{}",
+        }
+        std.sys.Stdio.write_out("{\"jsonrpc\":\"2.0\",\"id\":${id.decode<std.json.Value>()?},\"result\":$result}\n")?
+    }
+}

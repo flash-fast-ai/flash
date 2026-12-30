@@ -1,0 +1,17 @@
+namespace p_regex
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, regex.Refused } {
+    let text: str = std.sys.Fs.read_text(std.sys.Env.arg(0) ?? "")?
+    let hay: [u8] = text
+    let m = regex.Matcher.compile("(?:disk|net) \\w+ id=\\d*7\\b", regex.CompileOptions { unicode: false, budget: regex.BudgetMode.Runtime })?
+    let scratch = m.scratch()
+    let out: buf<regex.Span> = std.buf.new<regex.Span>()
+    m.find_all_bytes_into_scratch(hay, mut scratch, mut out)
+    let size: u64 = 0
+    let n: u64 = out.len()
+    for i in 0..n {
+        let sp: regex.Span = out.get(i)
+        size += sp.hi - sp.lo
+    }
+    std.sys.Stdio.write_out("$n $size\n")?
+}

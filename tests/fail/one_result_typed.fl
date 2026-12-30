@@ -1,0 +1,5 @@
+# error: E0301 @ 4:13
+fn half(n: i64): i64 =>
+    if n % 2 == 0 => n / 2
+    else => print("odd")
+print(half(4))

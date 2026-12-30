@@ -1,0 +1,8 @@
+64 d6 d4
+d2 d3 2 12
+[23.5, 24.5, 25.5, 26.5, 27.5] [1.0, 2.0, 3.0, 4.0, 5.0]
+[2, 3, 4, 1] [1, 2, 3, 4]
+2 1.8446744073709552e+19 3
+42 2 y
+wrong: invalid json at byte 37: expected `,` or the end of the group
+wrong: invalid json at byte 15: unexpected text after the value

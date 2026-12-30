@@ -1,0 +1,1 @@
+{"version":1,"file":"tests/fail/unknown_name.fl","ok":false,"diagnostics":[{"code":"E0201","severity":"error","message":"unknown name `cuont`","span":{"start":63,"end":68,"line":4,"column":11,"end_line":4,"end_column":16},"help":"did you mean `count`?","fix":{"span":{"start":63,"end":68,"line":4,"column":11,"end_line":4,"end_column":16},"replacement":"count"},"related":[]}]}

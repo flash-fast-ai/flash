@@ -1,0 +1,2 @@
+# error: E0309 @ 2:18
+print(run(["a"], x => 1).code)

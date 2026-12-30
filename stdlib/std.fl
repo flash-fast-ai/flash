@@ -1,0 +1,441 @@
+# The FLASH standard library. It is compiled with every program; parts that
+# are not used cost nothing. Functions with untyped parameters are expanded
+# where they are called. Functions written in C are listed in sema.rs.
+
+# ---- Lists ----
+
+fn each(xs, f) => for x in xs => f(x)
+
+fn map(xs, f) =>
+    mut out = []
+    for x in xs => out.push(f(x))
+    out
+
+fn filter(xs, f) =>
+    mut out = xs[0..0]
+    for x in xs => if f(x) => out.push(x)
+    out
+
+fn fold(xs, start, f) =>
+    mut acc = start
+    for x in xs => acc = f(acc, x)
+    acc
+
+fn any(xs, f) =>
+    for x in xs => if f(x) => ret true
+    false
+
+fn all(xs, f) =>
+    for x in xs => if !f(x) => ret false
+    true
+
+fn count(xs, f) =>
+    mut n = 0
+    for x in xs => if f(x) => n += 1
+    n
+
+# The first element for which `f` is true.
+fn first(xs, f) =>
+    for x in xs => if f(x) => ret some(x)
+    none
+
+fn contains(xs, x) =>
+    for y in xs => if y == x => ret true
+    false
+
+fn position(xs, x) =>
+    for i, y in xs => if y == x => ret some(i)
+    none
+
+fn sum(xs) =>
+    mut total = zero_of(xs)
+    for x in xs => total += x
+    total
+
+fn min(xs) =>
+    mut best = xs[0]
+    for x in xs => if x < best => best = x
+    best
+
+fn max(xs) =>
+    mut best = xs[0]
+    for x in xs => if x > best => best = x
+    best
+
+fn get(xs, i: i64) => if i >= 0 && i < xs.len => some(xs[i]) else => none
+
+fn join(xs, sep) =>
+    mut out = ""
+    for i, x in xs =>
+        if i > 0 => out += sep
+        out += str(x)
+    out
+
+fn range(from: i64, to: i64): [i64] =>
+    mut out: [i64] = []
+    for i in from..to => out.push(i)
+    out
+
+# A list of `n` times `x`.
+fn fill(x, n: i64) =>
+    mut out = []
+    for i in 0..n => out.push(x)
+    out
+
+fn extend(mut xs, ys) => for y in ys => xs.push(y)
+
+fn insert(mut xs, at: i64, x) =>
+    xs.push(x)
+    mut i = xs.len - 1
+    while i > at =>
+        xs[i] = xs[i - 1]
+        i -= 1
+    xs[at] = x
+
+fn remove(mut xs, at: i64) =>
+    let gone = xs[at]
+    for i in at + 1..xs.len => xs[i - 1] = xs[i]
+    let last = xs.pop()
+    gone
+
+fn reversed(xs) =>
+    mut out = xs[0..0]
+    mut i = xs.len
+    while i > 0 =>
+        i -= 1
+        out.push(xs[i])
+    out
+fn reverse(mut xs) => xs = reversed(xs)
+
+# A stable merge sort. `key` gives what to compare.
+fn sort_by(mut xs, key) =>
+    let n = xs.len
+    mut from = xs
+    mut to = xs
+    mut width = 1
+    while width < n =>
+        mut at = 0
+        while at < n =>
+            let mid = min(at + width, n)
+            let end = min(at + width * 2, n)
+            mut i = at
+            mut j = mid
+            for k in at..end =>
+                if i < mid && (j >= end || !(key(from[j]) < key(from[i]))) =>
+                    to[k] = from[i]
+                    i += 1
+                else =>
+                    to[k] = from[j]
+                    j += 1
+            at = end
+        let t = from
+        from = to
+        to = t
+        width *= 2
+    xs = from
+fn sort(mut xs) => sort_by(mut xs, x => x)
+fn sorted(xs) =>
+    mut out = xs
+    sort_by(mut out, x => x)
+    out
+fn sorted(xs, key) =>
+    mut out = xs
+    sort_by(mut out, key)
+    out
+
+# ---- Maps ----
+
+fn keys(m) =>
+    mut out = []
+    for k, v in m => out.push(k)
+    out
+fn values(m) =>
+    mut out = []
+    for k, v in m => out.push(v)
+    out
+
+# ---- Text ----
+
+fn repeat(s: str, n: i64): str =>
+    mut out = ""
+    for i in 0..n => out += s
+    out
+fn pad_left(s: str, n: i64): str => repeat(" ", n - s.chars().len) + s
+fn pad_right(s: str, n: i64): str => s + repeat(" ", n - s.chars().len)
+
+# ---- Numbers ----
+
+fn min(a, b) => if b < a => b else => a
+fn max(a, b) => if b > a => b else => a
+fn abs(x) => if x < 0 => -x else => x
+fn clamp(x, low, high) => if x < low => low else if x > high => high else => x
+
+# ---- Programs ----
+
+struct Output:
+    code: i64
+    out, err: str
+
+# Runs a program without a shell and waits for it. The code is 127 if it
+# cannot start. After `seconds`, it is stopped with all it started: code 124.
+# 0 is no limit; less than 0, as in `end - now()`, is a limit that has passed.
+fn time_left(seconds: f64): f64 => if seconds < 0.0 => 0.001 else => seconds
+fn run(cmd: [str], input: str, seconds: f64): Output =>
+    let r = proc_run(cmd, input, time_left(seconds))
+    Output(i64(r[0]), r[1], r[2])
+fn run(cmd: [str], input: str): Output => run(cmd, input, 0.0)
+fn run(cmd: [str]): Output => run(cmd, "")
+fn sh(script: str): Output => run(["/bin/sh", "-c", script], "")
+fn ok(o: Output): bool => o.code == 0
+
+# The same place after `cd`, and for a program that runs elsewhere.
+fn absolute(path: str): str => if path.starts_with("/") => path else => "{cwd()}/{path}"
+
+# Progress and warnings, apart from the output of the program.
+fn eprint(x) => append("/dev/stderr", "{x}\n")
+
+# A program that keeps running. `mcp` is the protocol version, if it speaks MCP.
+struct Proc:
+    id: i64
+    mcp: str
+
+fn spawn(cmd: [str]): Proc? => Proc(proc_spawn(cmd, 10)?, "")
+fn send(p: Proc, line: str): bool => proc_send(p.id, line, 0.0)
+fn send(p: Proc, line: str, seconds: f64): bool => proc_send(p.id, line, time_left(seconds))
+fn recv(p: Proc): str? => proc_recv(p.id, 0.0)
+fn recv(p: Proc, seconds: f64): str? => proc_recv(p.id, time_left(seconds))
+fn close(p: Proc): i64 => proc_close(p.id)
+
+# ---- HTTP, through curl ----
+
+struct Response:
+    status: i64
+    body: str
+
+fn curl_quote(s: str): str =>
+    let t = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")
+    "\"" + t + "\""
+
+# Settings go through standard input, so secrets do not show in the list of
+# running programs. None if there was no response.
+fn http_request(method: str, url: str, headers: [str: str], body: str): Response? =>
+    mut lines = method + url
+    for k, v in headers => lines += k + v
+    if lines.contains("\n") || lines.contains("\r") || lines.contains("\0") =>
+        set_error("the method, address and headers of a request cannot contain a line break")
+        ret none
+    mut c = "url = {curl_quote(url)}\n"
+    for k, v in headers => c += "header = {curl_quote("{k}: {v}")}\n"
+    # With `request`, curl would repeat the method after a redirect.
+    if method == "HEAD" => c += "head\noutput = \"/dev/null\"\n"
+    else if method != "POST" && (method != "GET" || body != "") => c += "request = {curl_quote(method)}\n"
+    # A setting has a limit of 10 MB, and ends at a zero byte.
+    mut file = ""
+    if method != "HEAD" && (body.len > 1000000 || body.contains("\0")) =>
+        file = run(["mktemp"]).out.trim()
+        if !write(file, body) => ret none
+        c += "data-binary = {curl_quote("@{file}")}\n"
+    else if method == "POST" || (method != "HEAD" && body != "") => c += "data-raw = {curl_quote(body)}\n"
+    # -g: brackets and braces in an address are only text.
+    let r = run(["curl", "-gsSL", "--proto", "=http,https", "--max-time", "120", "-w", "\n%\{http_code\}", "-K", "-"], c)
+    if file != "" => run(["rm", "-f", file])
+    if r.code != 0 =>
+        set_error(r.err.trim())
+        ret none
+    mut cut = r.out.len - 3
+    some(Response(i64(r.out[cut..]), r.out[..cut - 1]))
+
+fn http_body(r: Response): str? =>
+    if r.status >= 200 && r.status < 300 => ret some(r.body)
+    set_error("HTTP status {r.status}: {r.body}")
+    none
+fn http_get(url: str): str? => http_body(http_request("GET", url, [:], "")?)
+fn http_post(url: str, body: json): str? =>
+    http_body(http_request("POST", url, ["Content-Type": "application/json"], str(body))?)
+
+# ---- MCP client ----
+
+fn mcp_version(): str => "2026-07-28"
+fn mcp_legacy(): str => "2025-11-25"
+
+fn mcp_send(p: Proc, id: i64, method: str, params: json, seconds: f64): bool =>
+    mut all = params
+    if p.mcp == mcp_version() =>
+        all["_meta"] = [
+            "io.modelcontextprotocol/protocolVersion": p.mcp,
+            "io.modelcontextprotocol/clientInfo": ["name": "flash", "version": "0.2.0"],
+            "io.modelcontextprotocol/clientCapabilities": [:],
+        ]
+    send(p, str(json(["jsonrpc": "2.0", "id": id, "method": method, "params": all])), seconds)
+
+# The whole answer to request `id`. Answers what the server asks meanwhile;
+# its other messages do not extend the time.
+fn mcp_answer(p: Proc, id: i64, seconds: f64): json? =>
+    let end = now() + seconds
+    while true =>
+        let left = end - now()
+        if seconds > 0.0 && left <= 0.0 =>
+            set_error("no answer in time")
+            ret none
+        let line = proc_recv(p.id, if seconds > 0.0 => left else => 0.0)?
+        if let msg = json_parse(line) =>
+            if msg.method == none =>
+                if msg.id == id => ret some(msg)
+            else if msg.id != none =>
+                mut reply: json = ["jsonrpc": "2.0", "id": msg.id]
+                if msg.method == "ping" => reply.result = [:]
+                else => reply.error = ["code": -32601, "message": "Method not found"]
+                send(p, str(reply))
+
+# Waits for ever if `seconds` is 0.
+fn mcp_request(p: Proc, method: str, params: json, seconds: f64): json? =>
+    let id = next_id()
+    let start = now()
+    if !mcp_send(p, id, method, params, seconds) => ret none
+    let left = if seconds > 0.0 => max(0.001, seconds - (now() - start)) else => 0.0
+    let msg = mcp_answer(p, id, left)?
+    if msg.error != none =>
+        set_error("{method}: {msg.error.message ?? msg.error}")
+        ret none
+    some(msg.result)
+
+# Starts an MCP server. Servers from before 2026-07 need a handshake.
+fn mcp_open(cmd: [str]): Proc? =>
+    mut p = Proc(proc_spawn(cmd, 10)?, mcp_version())
+    let id = next_id()
+    mcp_send(p, id, "server/discover", [:], 20.0)
+    if let msg = mcp_answer(p, id, 20.0) =>
+        if msg.result != none => ret some(p)
+    p.mcp = mcp_legacy()
+    let client: json = ["name": "flash", "version": "0.2.0"]
+    let hello = mcp_request(p, "initialize", ["protocolVersion": p.mcp, "capabilities": [:], "clientInfo": client], 60.0)
+    if hello == none =>
+        proc_close(p.id)
+        ret none
+    send(p, "\{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"\}")
+    some(p)
+
+fn tools(p: Proc): [json]? =>
+    mut all: [json] = []
+    mut params: json = [:]
+    while true =>
+        let page = mcp_request(p, "tools/list", params, 60.0)?
+        for t in page.tools => all.push(t)
+        if page.nextCursor == none || page.nextCursor == params.cursor => ret some(all)
+        if all.len > 100000 =>
+            set_error("tools/list: the server does not end its list")
+            ret none
+        params = ["cursor": page.nextCursor]
+
+# The result of a tool; `text(result)` is what it says. None if it failed.
+fn call(p: Proc, tool: str, args: json): json? => call(p, tool, args, 0.0)
+fn call(p: Proc, tool: str, args: json, seconds: f64): json? =>
+    let r = mcp_request(p, "tools/call", ["name": tool, "arguments": args], seconds)?
+    if r.isError == true =>
+        set_error("{tool}: {text(r)}")
+        ret none
+    some(r)
+
+fn text(result: json): str =>
+    mut out = ""
+    for c in result.content =>
+        if c.type == "text" =>
+            if out != "" => out += "\n"
+            out += str(c.text)
+    out
+
+# ---- MCP server ----
+
+# Describes a tool: `tool("add", "Add numbers", ["a": "number", "b": "number"])`.
+# A name that ends with `?` is optional.
+fn tool(name: str, about: str, params: json): json =>
+    mut fields: json = [:]
+    mut names: [str] = []
+    for k, v in params =>
+        if k.ends_with("?") => fields[k[..k.len - 1]] = ["type": v]
+        else =>
+            fields[k] = ["type": v]
+            names.push(k)
+    ["name": name, "description": about, "inputSchema": ["type": "object", "properties": fields, "required": names]]
+
+fn mcp_error(id: json, code: i64, message: str): json =>
+    ["jsonrpc": "2.0", "id": id, "error": ["code": code, "message": message]]
+
+# What is wrong with the arguments of a call, or "". A handler converts them,
+# and a conversion that fails would stop the server.
+fn mcp_misfit(tool: json, args: json): str =>
+    for name in tool.inputSchema.required =>
+        if args[str(name)] == none => ret "missing argument: {name}"
+    for name, about in tool.inputSchema.properties =>
+        let want = str(about.type)
+        let v = args[str(name)]
+        if v != none && !mcp_fits(v, want) =>
+            ret "argument {name} must be {if ["integer", "array", "object"].contains(want) => "an" else => "a"} {want}"
+    ""
+
+fn mcp_fits(v: json, want: str): bool =>
+    let said = str(v)
+    let is_text = v == json(said)
+    if want == "string" => ret is_text
+    if want == "boolean" => ret v == true || v == false
+    if want == "array" => ret !is_text && said.starts_with("[")
+    if want == "object" => ret !is_text && said.starts_with("\{")
+    if want != "number" && want != "integer" => ret true
+    if is_text => ret false
+    let n = to_f64(said) ?? ret false
+    want == "number" || (n == floor(n) && abs(n) < 9.2e18)
+
+# Everything but tool calls; null if there is nothing to answer.
+fn mcp_reply(name: str, tools: [json], msg: json): json =>
+    let id = msg.id
+    if id == none || msg.method == none => ret none
+    let version = msg.params["_meta"]["io.modelcontextprotocol/protocolVersion"]
+    let info: json = ["name": name, "version": "1.0.0"]
+    let can: json = ["tools": [:]]
+    mut r: json = [:]
+    let method = str(msg.method)
+    if version != none && version != mcp_version() =>
+        mut e = mcp_error(id, -32022, "Unsupported protocol version")
+        e.error.data = ["supported": [mcp_version()], "requested": version]
+        ret e
+    if method == "server/discover" =>
+        r = ["supportedVersions": [mcp_version()], "capabilities": can, "serverInfo": info]
+    else if method == "initialize" =>
+        r = ["protocolVersion": mcp_legacy(), "capabilities": can, "serverInfo": info]
+    else if method == "tools/list" => r = ["tools": tools]
+    else if method != "ping" || version != none => ret mcp_error(id, -32601, "Method not found")
+    if version != none =>
+        r.resultType = "complete"
+        r.ttlMs = 0
+        r.cacheScope = "private"
+        r["_meta"] = ["io.modelcontextprotocol/serverInfo": info]
+    ["jsonrpc": "2.0", "id": id, "result": r]
+
+# Answers requests on standard input until it closes. `handler(tool, args)`
+# returns the answer, as text or anything that converts to json; none is a
+# failure, explained by `set_error`. An answer `["png": base64]` is a picture.
+fn mcp_serve(name, tools, handler) =>
+    while let line = line() =>
+        let msg = json_parse(line) ?? json(none)
+        if msg == none => print(mcp_error(none, -32700, "Parse error"))
+        else if msg.method == "tools/call" && msg.id != none =>
+            let wanted = str(msg.params.name)
+            let found = tools.first(t => t.name == wanted) ?? json(none)
+            if found == none => print(mcp_error(msg.id, -32602, "Unknown tool: {wanted}"))
+            else =>
+                let misfit = mcp_misfit(found, msg.params.arguments)
+                set_error(misfit)
+                let answer = if misfit == "" => json(handler(wanted, msg.params.arguments)) else => json(none)
+                let failed = answer == none
+                let said = if !failed => str(answer) else if error() == "" => "no result" else => error()
+                mut part: json = ["type": "text", "text": said]
+                if answer.png != none => part = ["type": "image", "data": answer.png, "mimeType": "image/png"]
+                mut r: json = ["content": [part], "isError": failed]
+                if msg.params["_meta"] != none => r.resultType = "complete"
+                print(json(["jsonrpc": "2.0", "id": msg.id, "result": r]))
+        else =>
+            let reply = mcp_reply(name, tools, msg)
+            if reply != none => print(reply)
+
+# The parts between white space.
+fn split(s: str): [str] => split(s, "")

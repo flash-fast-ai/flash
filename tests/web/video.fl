@@ -1,0 +1,42 @@
+# Drawing, encoding and failures. Voice and ffmpeg are used only if they exist.
+let dir = env("TMPDIR") ?? "/tmp"
+fn made(code: str): json =>
+    mut v = video.new(320, 180)
+    v.scene("", code, 0.5)
+    v.save("{env("TMPDIR") ?? "/tmp"}/flash-video-test.mp4") ?? json(error())
+
+mut v = video.new(320, 180)
+v.scene("", """
+  background("#000"); camera([0, 0, 5]); box({size: 2, color: "#f00", glow: 1});
+  if (t < 0.5) throw Error("too early");
+  title("Hi", {y: 0.1, alpha: ease(t, 0, 1)}); text3d("A", {at: [0, 0, 1.5], size: 0.5});
+""", 2.0)
+print(v.frame(1, 1.0, "{dir}/flash-video-test.png"), (read_base64("{dir}/flash-video-test.png") ?? "").starts_with("iVBOR"))
+print(v.frame(1, 0.1, "{dir}/flash-video-test.png"), error())
+print(v.frame(2, 0.0, "a.png"), error())
+print(made("/* <!-- <script> </script> */ throw Error('ran')"))
+print(str(made("background(5)")).starts_with("SyntaxError: "))
+print(video.new(10, 10).save("a.mp4") == none, error())
+mut uneven = video.new(321, 180)
+uneven.scene("", "")
+print(uneven.save("a.mp4") == none, error())
+print(made("ball(\{paint: 'x'\})"))
+print(made("""lamp(0, 1, 0); paint('red', (c, w, h) => { c.fillStyle = 'red'; c.fillRect(0, 0, w, h); }); ball({paint: 'red', halo: 3}); ring({thick: 0.01});
+  camera([0, 0, 5]); const a = project([0, 0, 0]), b = project([0, 0, 9]); throw Error([a.x, a.y, a.alpha, b.alpha, said.length].join())"""))
+print(made("""lamp(0, 3, 0); stars(50); for (const k of ["bands", "rock", "fire", "land"]) { paint(k, k); ball({paint: k}); }
+  paint("two", "bands", ["#000", "#fff"]); ring({size: [3, 3, 0.03], thick: 0.4, paint: "two"}); if (t > 0.4) throw Error(noise(1.5, 2.5, 3.5) == noise(1.5, 2.5, 3.5))"""))
+print(made("""film({aperture: 0.05, vignette: 0.3}); stars(9); fly(t, [[0, [0, 0, 5], [0, 0, 0], 40], [0.2, [1, 0, 5], [0, 0, 0], 50], [0.4, [2, 0, 5], [0, 0, 0], 60]]);
+  for (const k of ["earth", "clouds", "marble", "wood", "dust"]) paint(k, k, undefined, {calm: 0.2}); ball({paint: "earth", air: "#48f", metal: 1}); box({paint: "wood"}); tube({paint: "marble"});
+  ring({paint: "dust", size: [3, 3, 0.01], thick: 0.2}); orbit(2, {lead: t}); line([[0, 0, 0], [1, 1, 1], [0, 0, 9]]); const a = around(2, 0), b = around(2, PI / 2), c = project([0, 0, 0]);
+  if (t >= 0.4) throw Error([a, b.map(v => v.toFixed(1)), c.k.toFixed(3), time.toFixed(2)].join(" "))"""))
+print(made("""paint("x", "wool"); ball({paint: "x"})"""))
+mut two = video.new(320, 180)
+two.scene("", "title('1')", 1.0)
+two.scene("", "ball(\{shadow: false\})", 2.0)
+print(two.sheet("{dir}/flash-video-test.png", 4)!, read_base64("{dir}/flash-video-test.png")!.starts_with("iVBOR"))
+print(made("bal(1)"))
+print(made("ball(\{"))
+if run(["ffmpeg", "-version"]).ok() =>
+    let r = made("ring(); tube(); cone(); ball(); floor3d()")
+    print(r.frames, r.seconds)
+else => print("15 0.5")

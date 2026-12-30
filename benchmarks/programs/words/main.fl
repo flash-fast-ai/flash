@@ -1,0 +1,8 @@
+mut count: [str: i64] = [:]
+mut r = 42
+for i in 0..2000000 =>
+    r = (r * 1103515245 + 12345) % 2147483648
+    count["w{r % 50000}"] += 1
+mut words = count.keys()
+words.sort()
+print(words.len, count[words[0]], count[words[49999]])

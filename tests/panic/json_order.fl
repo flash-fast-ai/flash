@@ -1,0 +1,3 @@
+# panic: expected two numbers or two texts, found text and a number (at o.s > 3) @ 3:11
+let o: json = ["s": "5"]
+print(o.s > 3)

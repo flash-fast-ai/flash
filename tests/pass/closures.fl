@@ -1,0 +1,38 @@
+# Function values are expanded where they are called.
+fn apply(f, x) => f(x)
+fn twice(f, x) => f(f(x))
+fn inc(x) => x + 1
+fn compose(f, g, x) => g(f(x))
+fn retry(n: i64, f) =>
+    for i in 0..n => if let r = f(i) => ret some(r)
+    none
+
+fn search(xs, wanted: i64): bool =>
+    # `ret` in a function value returns from the function value.
+    xs.any(x =>
+        if x == wanted => ret true
+        false
+    )
+
+mut calls = 0
+let ys = [1, 2, 3].map(x =>
+    calls += 1
+    x * 10
+)
+print(ys, calls)
+print(apply(inc, 1), twice(inc, 5), twice(x => x * x, 3), compose(inc, x => "<{x}>", 1))
+print(retry(5, i => if i * i > 5 => some(i) else => none))
+print(search([1, 2, 3], 2), search([1, 2, 3], 9))
+for row in [[1, 2], [3]] =>
+    if row.all(x => row.any(y => y == x)) => print(row.map(x => row.map(y => x * y)))
+
+fn sum(a, b) => a + b    # hides the library's `sum`; the library still works
+print(sum(1, 2), [3, 4].fold(0, sum), [1, 1].count(x => x == 1))
+mut log = ""
+["a", "b"].each(s => log += s)
+print(log)
+mut text = "x"
+text += text
+let snap = text
+text += "y"
+print(text, snap)

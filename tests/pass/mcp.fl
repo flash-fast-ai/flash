@@ -1,0 +1,28 @@
+# What the MCP library does without a real server.
+let add = tool("add", "Add", ["a": "number", "note": "string"])
+print(add.inputSchema.required)
+print(mcp.misfit(add, ["a": 1.5, "note": "7"]) == "")
+print(mcp.misfit(add, ["a": 1]))
+print(mcp.misfit(add, ["a": "1", "note": "x"]))
+print(mcp.misfit(add, ["a": 1, "note": 2]))
+print(mcp.misfit(add, none))
+print(mcp.misfit(["name": "free"], [:]) == "")
+# A wrong value would stop the server when the handler converts it.
+let all = tool("all", "All", ["n": "integer", "b?": "boolean", "l?": "array", "o?": "object", "x?": "number"])
+for good in ["""{"n": 2.0, "b": false, "l": [], "o": {}, "x": 1}""", """{"n": -7, "b": null}"""] =>
+    print(mcp.misfit(all, json.parse(good)!) == "")
+for bad in ["""{"n": "2"}""", """{"n": 1.5}""", """{"n": 1e30}""", """{"n": 1, "b": 0}""", """{"n": 1, "l": "[]"}""", """{"n": 1, "o": []}""", """{"n": 1, "x": "y"}"""] =>
+    print(mcp.misfit(all, json.parse(bad)!))
+
+# A server that never answers.
+let silent = spawn(["/bin/sh", "-c", "while read x; do :; done"])!
+print(silent.call("add", [:], 0.1) == none, error(), silent.close())
+# One that talks all the time, but never answers.
+let chatty = spawn(["/bin/sh", "-c", "read x; while echo '\{\"method\":\"notifications/x\"\}'; do sleep 0.02; done"])!
+let start = now()
+print(chatty.call("add", [:], 0.3) == none, error(), now() - start < 3.0)
+chatty.close()
+# An error that is only a text.
+let odd = spawn(["/bin/sh", "-c", "read x; id=$(expr \"$x\" : '.*\"id\":\\([0-9]*\\)'); echo \"\{\\\"id\\\":$id,\\\"error\\\":\\\"broken\\\"\}\""])!
+print(odd.call("add", [:], 5.0) == none, error())
+odd.close()

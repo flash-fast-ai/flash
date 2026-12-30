@@ -1,0 +1,2 @@
+let found = re.all(read(args()[0])!, """(?:disk|net) \w+ id=\d*7\b""")
+print(found.len, found.map(m => m[0].len).sum())

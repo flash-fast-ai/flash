@@ -1,0 +1,44 @@
+<!doctype html>
+<title>Test page</title>
+<style>
+  .slide { position: relative; animation: slide 0.4s linear; }
+  @keyframes slide { from { left: 300px } to { left: 0 } }
+  #cover { position: fixed; inset: 0; background: #fff8; }
+</style>
+<h1>Orders</h1>
+<form onsubmit="event.preventDefault(); say('sent ' + who.value + ' ' + size.value + ' ' + gift.checked)">
+  <label for="who">Your   name</label> <input id="who">
+  <input type="password" placeholder="Password" value="secret">
+  <label>Size <select id="size"><option value="s">Small</option><option value="l">Large</option></select></label>
+  <label><input type="checkbox" id="gift"> Gift</label>
+  <button>Send</button>
+</form>
+<p id="said"></p>
+<div contenteditable="true" aria-label="Notes" style="min-height: 20px">old</div>
+<button id="late-start" onclick="setTimeout(() => { late.hidden = false }, 200)">Load</button>
+<button id="late" hidden class="slide" onclick="say('came in time')">Arrived</button>
+<button disabled id="wait" onclick="say('enabled')">Pay</button>
+<button onclick="setTimeout(() => { wait.disabled = false }, 150)">Unlock</button>
+<button onclick="say(confirm('Sure?') ? 'agreed' : 'refused')">Ask</button>
+<button onclick="cover.hidden = false; setTimeout(() => cover.remove(), 200)">Cover</button>
+<button onclick="say('uncovered')">Under</button>
+<button data-testid="icon" onclick="say('pictured')"><svg width="16" height="16"><rect width="16" height="16"/></svg></button>
+<span style="display: none">Hidden text</span>
+<label>Day <input type="date" id="day"></label> <label>Level <input type="range" id="level"></label>
+<label>Fixed <input id="fixed" readonly value="old"></label> <label>Photo <input type="file"></label>
+<x-box></x-box>
+<iframe srcdoc="<button onclick=&quot;parent.say('from inside')&quot;>In the frame</button>" style="margin: 7px"></iframe>
+<div style="height: 3000px"></div>
+<button onclick="say('far down')">Bottom</button>
+<a href="second.html">Second page</a>
+<div id="cover" hidden></div>
+<script>
+  var say = t => { said.textContent = t };
+  customElements.define("x-box", class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: "open" }).innerHTML = "<button>In the shadow</button><label>Dark <select><option>a<option>b</select></label>";
+      this.shadowRoot.querySelector("button").onclick = () => say("from the dark");
+    }
+  });
+  console.error("a problem", 3);
+</script>

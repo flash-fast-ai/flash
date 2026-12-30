@@ -1,0 +1,4 @@
+# error: E0301 @ 4:12
+struct P: x: i64
+let o: json = ["x": 1]
+let p: P = o

@@ -1,0 +1,6 @@
+mut n = 0
+for line in read(args()[0])!.lines() =>
+    if line.contains("ERROR disk") =>
+        n += 1
+        print(line)
+print(n)

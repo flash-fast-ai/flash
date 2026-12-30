@@ -1,0 +1,4 @@
+# error: E0210 @ 4:17
+fn swap(mut a, mut b) => a = b
+mut x = 1
+swap(mut x, mut x)

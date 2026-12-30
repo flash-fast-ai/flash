@@ -1,0 +1,2 @@
+# panic: regular expression `(?:a{1000}){1000}`: this is too large, at character 1 @ 2:7
+print(re.test("a", """(?:a{1000}){1000}"""))

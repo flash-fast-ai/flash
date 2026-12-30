@@ -1,0 +1,2 @@
+# panic: range 2..9 is out of range, length 3 @ 2:7
+print("abc"[2..9])

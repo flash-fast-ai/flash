@@ -1,0 +1,3 @@
+# panic: expected an integer, found 2.5 (at o.n); `f64(..)` keeps the fraction @ 3:7
+let o: json = ["n": 2.5]
+print(o.n + 1)

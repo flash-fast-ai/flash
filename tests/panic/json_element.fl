@@ -1,0 +1,3 @@
+# panic: expected an integer, found null (at o.xs) @ 3:17
+let o: json = ["xs": [1, none]]
+let xs: [i64] = o.xs

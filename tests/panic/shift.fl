@@ -1,0 +1,4 @@
+# panic: shift amount is out of range @ 4:13
+fn main() =>
+    let x = 64
+    print(1 << x)

@@ -1,0 +1,4 @@
+# error: E0201 @ 2:1
+total = 1
+total += 2
+print(total)

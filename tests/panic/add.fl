@@ -1,0 +1,4 @@
+# panic: integer overflow @ 4:13
+fn main() =>
+    let x: i32 = 2147483647
+    print(x + 1)

@@ -1,0 +1,21 @@
+# Untyped parameters are generic; literals take the type they are used at.
+fn add(a, b) => a + b
+fn fib(n) => if n < 2 => n else => fib(n - 1) + fib(n - 2)
+fn is_even(n) => if n == 0 => true else => is_odd(n - 1)
+fn is_odd(n) => if n == 0 => false else => is_even(n - 1)
+fn half(x: f64): f64 => x / 2
+fn small(x: u8): u8 => x + 1
+fn say(x) => print("<{x}>")
+
+fn main() =>
+    print(add(1, 2), add(1.5, 2.25))
+    print(fib(20), is_even(10), is_odd(10))
+    let n = 41
+    print(small(n))
+    print(half(3), 2 * 1.5, 1 / 4.0)
+    say("hi")
+    say('c')
+    say(true)
+    let big: u64 = 18446744073709551615
+    let low: i64 = -9223372036854775808
+    print(big, low)

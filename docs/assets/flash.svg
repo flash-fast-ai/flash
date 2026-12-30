@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-label="FLASH">
+<style>.s{fill:#fff;opacity:.75;animation:go 3.5s linear infinite}@keyframes go{to{transform:translateX(1700px)}}
+@media(prefers-reduced-motion:reduce){.s{display:none}}</style>
+<clipPath id="c"><rect width="1200" height="340" rx="20"/></clipPath>
+<g clip-path="url(#c)"><rect width="1200" height="340" fill="#ffdf00"/><rect class="s" style="animation-delay:0.0s" x="-300" y="52" width="180" height="6"/><rect class="s" style="animation-delay:-0.7s" x="-300" y="112" width="90" height="6"/><rect class="s" style="animation-delay:-1.4s" x="-300" y="176" width="240" height="6"/><rect class="s" style="animation-delay:-2.1s" x="-300" y="238" width="130" height="6"/><rect class="s" style="animation-delay:-2.8s" x="-300" y="296" width="200" height="6"/>
+<g transform="translate(800 -190) scale(.8)"><path d="M420 0 170 470h170L230 900 560 350H370L540 0z" fill="#e5b800"/>
+<path d="M385 0 135 455h170L195 885 525 335H335L505 0z" fill="#fff"/>
+<path d="M505 0 335 335h190L195 885l22-85 252-428H272L455 0z" fill="#fff6b8"/></g>
+<g transform="translate(118 78) skewX(-10) scale(1.72)" fill="#141310" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H70V22H26V40H62V61H26V100H0Z"/><path transform="translate(82 0)" d="M0 0H26V78H66V100H0Z"/><path transform="translate(150 0)" d="M32 0H62L94 100H66L61 82H33L28 100H0ZM39 61H55L47 31Z"/><path transform="translate(252 0)" d="M74 25H34Q26 25 26 31T34 38H50Q76 38 76 68T48 100H2V77H42Q50 77 50 70T42 62H28Q0 62 0 31T28 0H74Z"/><path transform="translate(342 0)" d="M0 0H26V38H54V0H80V100H54V61H26V100H0Z"/></g></g>
+</svg>

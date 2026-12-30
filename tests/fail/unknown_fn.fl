@@ -1,0 +1,2 @@
+# error: E0201 @ 2:14
+fn main() => prnt(1)

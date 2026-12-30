@@ -1,0 +1,4 @@
+mut totals = [:]
+for o in json.parse(read("data/orders.json")!)! =>
+    if o.paid => totals[o.customer] += o.price * o.qty
+for n in totals.keys().sorted(n => -totals[n])[..3] => print("{n}: {totals[n]:.2f}")

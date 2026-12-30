@@ -1,0 +1,33 @@
+# An MCP server with three tools. It talks on standard input and output, so
+# an MCP client starts it, for example:
+#
+#   flash run mcp_client.fl -- flash run mcp_server.fl
+#   claude mcp add flash-demo -- flash run /path/to/mcp_server.fl
+#
+# Needs nothing but FLASH.
+
+fn is_prime(n: i64): bool =>
+    if n < 2 => ret false
+    mut d = 2
+    while d * d <= n =>
+        if n % d == 0 => ret false
+        d += 1
+    true
+
+# None means failure, and `set_error` says why.
+fn handle(tool, args): str? =>
+    if tool == "add" => ret some(str(f64(args.a) + f64(args.b)))
+    if tool == "count_words" =>
+        let words = str(args.text).replace("\n", " ").split(" ").filter(w => w != "")
+        ret some(str(words.len))
+    let limit = f64(args.limit)
+    if limit > 1000000.0 =>
+        set_error("limit must be at most 1000000")
+        ret none
+    some(str(range(0, i64(limit)).count(n => is_prime(n))))
+
+mcp.serve("flash-demo", [
+    tool("add", "Add two numbers", ["a": "number", "b": "number"]),
+    tool("count_words", "Count the words of a text", ["text": "string"]),
+    tool("count_primes", "Count the primes below a limit", ["limit": "number"]),
+], handle)

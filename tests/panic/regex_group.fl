@@ -1,0 +1,2 @@
+# panic: the replacement has `$2`, but the pattern has 1 group; `$$` is a plain `$` @ 2:7
+print(re.replace("a", "(a)", "$2"))

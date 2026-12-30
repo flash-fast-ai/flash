@@ -1,0 +1,4 @@
+# panic: value does not fit in the target type @ 4:11
+fn main() =>
+    let x = 256
+    print(u8(x))

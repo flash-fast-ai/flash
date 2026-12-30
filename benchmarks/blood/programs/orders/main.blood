@@ -1,0 +1,17 @@
+namespace p_orders
+
+@derive(std.Json)
+struct Order { price: f64, paid: bool }
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let orders: Vec<Order> = std.json.decode(std.sys.Fs.read_text(std.sys.Env.arg(0) ?? "")?)?
+    let n: u64 = 0
+    let sum: f64 = 0.0
+    for o in orders {
+        if o.paid && o.price > 100.0 {
+            n += 1
+            sum += o.price
+        }
+    }
+    std.sys.Stdio.write_out("$n ${std.text.fmt_f64_fixed(sum, 2)}\n")?
+}

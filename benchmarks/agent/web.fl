@@ -1,0 +1,7 @@
+let p = web.open("data/login.html")!
+p.fill("Email", "ann@example.com")
+p.fill("Password", "secret")
+p.tap("Sign in")
+print(p.see("Welcome")!.text)
+p.shot("out/web.png")
+p.close()

@@ -1,0 +1,49 @@
+# Renders a short video from a web page with HyperFrames.
+#
+#   flash run hyperframes.fl -- [project] [out.mp4] [title]
+#
+# The project is a folder where this was run (HyperFrames needs Node 22.19 or
+# later; the `node` package brings one along if yours is older):
+#   npm install hyperframes node@22
+
+let page = """<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; }
+  #root { position: relative; width: 640px; height: 360px; overflow: hidden; background: #101828; }
+  #title { position: absolute; left: 40px; top: 140px; color: white; font: 700 56px sans-serif; animation: enter 1s ease-out both; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 12px; background: #12b76a; animation: grow 2s linear both; }
+  @keyframes enter { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes grow { from { width: 0; } to { width: 640px; } }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-no-timeline data-start="0" data-duration="2" data-width="640" data-height="360"
+     data-composition-variables='[{"id":"title","type":"string","label":"Title","default":""}]'>
+  <div id="clip" class="clip" data-start="0" data-duration="2" data-track-index="0">
+    <div id="title" data-var-text="title"></div>
+    <div id="bar"></div>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+let project = args().get(0) ?? "."
+let out = absolute(args().get(1) ?? "hyperframes.mp4")
+let values: json = ["title": args().get(2) ?? "Made with FLASH"]
+
+if !cd(project) => panic(error())
+let bin = "{cwd()}/node_modules/.bin"
+if !exists("{bin}/hyperframes") =>
+    panic("no HyperFrames in {cwd()}: run `npm install hyperframes node@22` there")
+set_env("PATH", "{bin}:{env("PATH") ?? ""}")      # so that it finds the Node next to it
+set_env("HYPERFRAMES_NO_TELEMETRY", "1")
+
+if !run(["mkdir", "-p", "flash-title"]).ok() || !write("flash-title/index.html", page) => panic(error())
+let started = now()
+let r = run(["hyperframes", "render", "flash-title", "--json", "--variables", str(values), "--output", out], "", 300.0)
+if !r.ok() => panic("HyperFrames failed with code {r.code}:\n{r.out}{r.err}")
+print("{out}: {fixed(now() - started, 1)} s")

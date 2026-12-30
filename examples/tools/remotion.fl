@@ -1,0 +1,43 @@
+# Renders a short video with Remotion.
+#
+#   flash run remotion.fl -- [project] [out.mp4] [title]
+#
+# The project is a folder where this was run:
+#   npm install @remotion/cli remotion react react-dom
+
+let component = """
+import React from "react";
+import { AbsoluteFill, Composition, registerRoot, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const Title = ({ title }) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const enter = spring({ frame, fps, config: { damping: 14 } });
+  return (
+    <AbsoluteFill style={{ background: "#101828", color: "white", fontFamily: "sans-serif", justifyContent: "center", alignItems: "center" }}>
+      <div style={{ fontSize: 64, fontWeight: 700, opacity: enter, transform: `translateY(${(1 - enter) * 60}px)` }}>{title}</div>
+      <div style={{ position: "absolute", left: 0, bottom: 0, height: 12, width: `${((frame + 1) / durationInFrames) * 100}%`, background: "#f79009" }} />
+    </AbsoluteFill>
+  );
+};
+
+registerRoot(() => (
+  <Composition id="Title" component={Title} width={640} height={360} fps={30} durationInFrames={60} defaultProps={{ title: "" }} />
+));
+"""
+
+let project = args().get(0) ?? "."
+let out = absolute(args().get(1) ?? "remotion.mp4")
+let props: json = ["title": args().get(2) ?? "Made with FLASH"]
+
+# Remotion finds its packages and its settings from the working folder.
+if !cd(project) => panic(error())
+let tool = "node_modules/.bin/remotion"
+if !exists(tool) =>
+    panic("no Remotion in {cwd()}: run `npm install @remotion/cli remotion react react-dom` there")
+if !write("flash-title.jsx", component) => panic(error())
+
+let started = now()
+let r = run([tool, "render", "flash-title.jsx", "Title", out, "--props={props}", "--log=error"], "", 300.0)
+if !r.ok() => panic("Remotion failed with code {r.code}:\n{r.out}{r.err}")
+print("{out}: {fixed(now() - started, 1)} s")

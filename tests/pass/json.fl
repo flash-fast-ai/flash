@@ -1,0 +1,26 @@
+struct Point: x, y: f64
+let text = """{"name": "Flash", "tags": ["fast", 1, null], "size": {"w": 2.5}, "ok": true}"""
+let j = json.parse(text)!
+print(j.name, j.tags[1], j.size.w, j.missing.deep, j["ok"], j.tags.len)
+print(j)
+print(str(j.name) + "!", i64(j.tags[1]) + 1, f64(j.size.w), bool(j.ok))
+
+mut k = j
+k.name = "changed"
+k.size.h = 3
+k.tags.push(["a": 1])
+k["new"] = [1, 2]
+print(k)
+print(j.name, j == k, j == json.parse(text)!)
+for t in j.tags => print(t)
+for key, v in j.size => print(key, v)
+print(json(Point(1, 2)), json(["a": 1, "b": [none, "x", 'c']]), json(u64(18446744073709551615)))
+print(j.missing ?? "default", j.name == "Flash", j.nope == none)
+print(json.parse("[1,]") == none, error())
+let mixed: json = [1, "two", 3.0, ["four": 4]]
+print(mixed, mixed[3].four, [mixed[0]])
+mut o: json = [:]
+o.a.b.c = "deep"
+print(o)
+if let name = j.name => print("has {name}")
+print(j.keys())

@@ -1,0 +1,7 @@
+fn main() =>
+    let who = "wörld"
+    print("Hello, {who}! {1 + 2} {if who == "x" => 1 else => 2} \{literal\}")
+    print(who.len, 'é', '\u{1F680}', "tab\tquote\" back\\ \u{e9}")
+    print(who == "wörld", who != "world", "" == "")
+    print()
+    print("", "a", 1)

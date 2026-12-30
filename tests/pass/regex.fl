@@ -1,0 +1,45 @@
+# Regular expressions.
+let line = "2026-12-30 ERROR disk 91% full, 7 ms"
+print(re.test(line, "ERROR|WARN"), re.test(line, "^ERROR"))
+print(re.find(line, """(\d{4})-(\d\d)-(\d\d)""")!)
+print(re.find(line, "nothing") ?? ["none"])
+if let m = re.find(line, """(\d+)%""") => print("disk {m[1]}")
+print(re.all("a1 b22 c", "([a-z])([0-9]+)?"))
+print(re.replace("John Smith", """(\w+) (\w+)""", "$2, $1 ($0) $$1 $"))
+print(re.split("a, b;c", "[,;] *"), re.split("a1b", "([0-9])"))
+print(re.split("one  two", " +"), re.split("", ","), re.all("", "a"))
+
+# Greedy, lazy, first alternative
+print(re.find("<a><b>", "<.+>")!, re.find("<a><b>", "<.+?>")!)
+print(re.find("abcd", "a|ab|abc")!, re.find("aaaa", """a{2,3}""")!, re.find("aaaa", """a{2,3}?""")!)
+print(re.find("ab", "(a)|(b)")!, re.find("b", "(a)?b")!)
+print(re.find("ab", "(?:(a)|b)*")!)
+
+# Empty matches
+print(re.all("axb", "x*"), re.replace("abc", "", "-"), re.split("ab", ""))
+
+# Positions and flags
+print(re.all("one\ntwo\n", "(?m)^[a-z]+$").len, re.test("one\ntwo", "^two"), re.test("one\n", "one$"))
+print(re.all("a cat concat", """\bcat\b""").len, re.all("a cat concat", """\Bcat""").len)
+print(re.test("ERROR", "(?i)error"), re.test("aB", "a(?i:b)"), re.test("AB", "a(?i:b)"))
+print(re.find("a\nb", "a.b"), re.find("a\nb", "(?s)a.b") != none)
+
+# Classes and escapes
+print(re.all("x-1_y ]", """[\w-]+|[]]"""), re.replace("a.b*c", """[.*]""", "\\"))
+print(re.test("A\t\n", """\x41\t\n"""), re.test("café", """caf\u00e9$"""), re.find("k=v", "(?<key>[^=]+)=(.*)")!)
+print(re.test("a\{b\}", "a\{b\}"), re.test("""a{x""", """a{x"""))
+
+# Whole characters
+print(re.all("né日😀", "."), re.find("日本語 text", "[ぁ-龠]+")!, re.replace("naïve", "[^a-z]", "i"))
+
+# No pattern takes long.
+let long = "a".repeat(100000)
+print(re.test(long, "(a*)*b"), re.test(long, "(a|aa)+$"), re.all(long, "a.*b|a").len)
+print(re.test(long, "(x+x+)+y"), re.find(long, "(?:a|b)*")![0].len)
+
+# Many patterns: more than stay compiled.
+mut hits = 0
+for i in 0..200 => if re.test("n{i % 100}.", "^n{i}\\.$") => hits += 1
+print(hits)
+let j = json.parse("""{"s": "id 42"}""")!
+print(re.find(j.s, """\d+""")!)

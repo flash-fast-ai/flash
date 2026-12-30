@@ -1,0 +1,11 @@
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, NotFound } {
+    let count: std.BTreeMap<str, u64> = std.BTreeMap.new()
+    let slow: u64 = 0
+    for line in std.sys.Fs.read_text("data/server.log")?.lines() {
+        let fields = line.split(" ")
+        count.insert(fields[3].clone(), (count.get_cloned(fields[3]) ?? 0) + 1)
+        slow = std.num.max(slow, std.num.parse_u64(fields[4].strip_suffix("ms")?)?)
+    }
+    count.for_each { code, n => std.sys.Stdio.write_out("$code $n\n")? }
+    std.sys.Stdio.write_out("slowest $slow\n")?
+}

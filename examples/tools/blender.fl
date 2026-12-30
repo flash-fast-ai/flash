@@ -1,0 +1,58 @@
+# Renders a still image with Blender, without opening a window.
+#
+#   flash run blender.fl -- [out.png] [width] [height]
+#
+# Needs Blender 4.2 or later on the PATH, or its path in BLENDER.
+
+let scene = """
+import bpy, sys, json
+args = json.loads(sys.argv[sys.argv.index("--") + 1])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+def paint(name, color):
+    material = bpy.data.materials.new(name)
+    material.diffuse_color = (*color, 1)
+    bpy.context.object.data.materials.append(material)
+
+for i, color in enumerate(args["colors"]):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.8, segments=64, ring_count=32, location=(i * 2 - 2, 0, 0.8))
+    bpy.ops.object.shade_smooth()
+    paint(f"ball {i}", color)
+bpy.ops.mesh.primitive_plane_add(size=200)
+paint("floor", (0.05, 0.07, 0.12))
+
+bpy.ops.object.camera_add(location=(0, -9, 3.2), rotation=(1.31, 0, 0))
+scene.camera = bpy.context.object
+render = scene.render
+render.engine = "BLENDER_WORKBENCH"
+scene.display.shading.color_type = "MATERIAL"
+scene.display.shading.show_shadows = True
+render.resolution_x, render.resolution_y = args["width"], args["height"]
+render.filepath = args["out"]
+bpy.ops.render.render(write_still=True)
+print("\nFLASH_JSON " + json.dumps({"objects": len(scene.objects), "blender": bpy.app.version_string}))
+"""
+
+let out = absolute(args().get(0) ?? "blender.png")
+let settings: json = [
+    "out": out,
+    "width": i64(args().get(1) ?? "640"),
+    "height": i64(args().get(2) ?? "360"),
+    "colors": [[0.9, 0.25, 0.2], [0.95, 0.7, 0.15], [0.2, 0.55, 0.9]],
+]
+
+# The exit code flag only counts for what comes after it.
+let flags = ["--quiet", "--background", "--factory-startup", "--python-exit-code", "3"]
+mut cmd = [env("BLENDER") ?? "blender"]
+cmd.extend(flags)
+cmd.extend(["--python-expr", scene, "--", str(settings)])
+
+let started = now()
+let r = run(cmd, "", 120.0)
+if r.code == 127 => panic("Blender was not found: install it, or set BLENDER to its path")
+if !r.ok() => panic("Blender failed with code {r.code}:\n{r.out}{r.err}")
+
+let line = r.out.lines().first(l => l.starts_with("FLASH_JSON "))!
+let info = json.parse(line[11..])!
+print("{out}: {info.objects} objects, Blender {info.blender}, {fixed(now() - started, 1)} s")

@@ -1,0 +1,4 @@
+# panic: value does not fit in the target type @ 4:11
+fn main() =>
+    let z = 9223372036854775808.0
+    print(i64(z))

@@ -1,0 +1,31 @@
+# A function value that changes the variable behind a `mut` parameter while
+# values read from it are still in use.
+fn update(mut xs, f) =>
+    print(xs[0], f(1), xs[0])
+    let text = xs[0] + f(2) + xs[0]
+    text
+
+fn set(mut xs: [str], n: i64): str =>
+    xs[0] = "new" + str(n)
+    "f"
+
+mut xs = ["old" + str(0)]
+print(update(mut xs, n => set(mut xs, n)))
+print(xs)
+
+# Results that nobody uses may have a type that is never decided.
+[1, 2].each(x => none)
+[1, 2].each(x => [])
+[1, 2].each(x => [:])
+
+# Functions that never return.
+fn fail(msg) => panic(msg)
+fn stop(code: i64, f) =>
+    f(code)
+    exit(code)
+fn check(x: i64): i64 =>
+    if x < 0 => fail("negative")
+    x
+print(check(3))
+if check(1) == 1 => stop(0, x => print("stopping with", x))
+fail("not reached")

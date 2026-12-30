@@ -1,0 +1,7 @@
+fn is_prime(n) =>
+    mut d = 2
+    while d * d <= n =>
+        if n % d == 0 => ret false
+        d += 1
+    true
+print(range(2, 300000).count(n => is_prime(n)))

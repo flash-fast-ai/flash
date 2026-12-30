@@ -1,0 +1,22 @@
+[13, 1, 2, 5] [3, 1, 2] 4
+[1, 2, 5, 13] 1 [2, 5] [1, 2] [5, 13]
+13 [1, 2, 5]
+[[0, 0], [7, 8]] [7, 0]
+[3, 5, 5, 3] ["quick", "brown"]
+the-quick-brown-fox true false
+4.0 123
+2 9 2 2.0
+0 the
+2 brown
+["Ann", "bob", "cy"] ["cy", "bob", "Ann"] ["a", "b"]
+Ann ["zed", "bob", "cy"]
+2 none none
+[0, 0, 0] [2, 3, 4] true true
+[1, 2, 3, 2, 4, 6]
+[2, 4, 6, 4, 8, 12]
+[Item(name: "a!", tags: ["x"]), Item(name: "b", tags: ["y"])]
+[Item(name: "a", tags: ["x"]), Item(name: "b", tags: [])]
+[] 0 0
+["quick0", "brown0"]
+['o', 'l', 'l', 'é', 'h'] ["a", "b", "", "c"]
+["ccc", "bb", "a"]

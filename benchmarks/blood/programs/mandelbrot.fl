@@ -1,0 +1,27 @@
+fn main() =>
+    let n = to_i64(args().first(a => true) ?? "4000")!
+    mut out = "P4\n{n} {n}\n".bytes()
+    let step = 2.0 / f64(n)
+    for y in 0..n =>
+        let ci = f64(y) * step - 1.0
+        mut byte = 0
+        for x in 0..n =>
+            let cr = f64(x) * step - 1.5
+            mut zr = 0.0
+            mut zi = 0.0
+            mut tr = 0.0
+            mut ti = 0.0
+            mut i = 0
+            while i < 50 && tr + ti <= 4.0 =>
+                zi = 2.0 * zr * zi + ci
+                zr = tr - ti + cr
+                tr = zr * zr
+                ti = zi * zi
+                i += 1
+            byte = byte << 1
+            if tr + ti <= 4.0 => byte = byte | 1
+            if x % 8 == 7 =>
+                out.push(u8(byte))
+                byte = 0
+            else if x == n - 1 => out.push(u8(byte << (8 - n % 8)))
+    write_bytes("/dev/stdout", out)

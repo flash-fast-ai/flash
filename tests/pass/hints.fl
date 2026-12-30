@@ -1,0 +1,17 @@
+# Which arguments of library functions take the type of the elements.
+let xs = [1.5, 2.5]
+print(xs.get(0), xs.get(5), fill(0.5, 2), xs.contains(1), xs.fold(0, (a, x) => a + x))
+mut ys = xs
+ys.insert(0, 3)
+print(ys.remove(1), ys)
+print([1, 2].fold("", (text, x) => text + str(x)), ["a"].fold([0], (all, x) => [x.len, all.len]))
+print([3: "a"].keys(), [3: "a"].values())
+
+# Characters.
+let code = 233
+print(char(code), char(65), char(0x10FFFF) > 'a')
+
+# The same digits at every optimization level.
+mut root = 0.1
+for i in 0..200 => root = pow(root + 36.7, 0.5) + pow(2.0, root / 9.0)
+print(root)

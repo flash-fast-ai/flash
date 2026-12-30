@@ -1,0 +1,99 @@
+# `flash mcp`: lets an AI check, fix, run and test FLASH programs through the
+# Model Context Protocol. The first argument is the path of `flash`.
+
+fn flash(words: [str], source: str, seconds: f64): Output =>
+    mut cmd = [args()[0]]
+    cmd.extend(words)
+    run(cmd, source, seconds)
+
+# Long output would fill the memory of the AI: keeps the start and the end.
+fn clip(s: str): str =>
+    let most = 20000
+    if s.len <= most => ret s
+    let bytes = s.bytes()
+    mut a = most / 2
+    mut b = s.len - most / 2
+    while bytes[a] & 192 == 128 => a -= 1    # not inside a character
+    while bytes[b] & 192 == 128 => b += 1
+    "{s[..a]}\n... {b - a} bytes left out ...\n{s[b..]}"
+
+# What a tool answers: the output, or everything that explains a failure.
+fn answer(o: Output): str? =>
+    if o.ok() => ret some(clip(o.out + o.err))
+    set_error("exit code {o.code}\n{clip(o.out + o.err)}")
+    none
+
+# One line for each element, which is shorter than JSON.
+fn describe(e: json): str =>
+    mut line = "{e.kind} \"{e.text}\""
+    if e.id != "" => line += " #{e.id}"
+    line += " at {e.x},{e.y}"
+    if e.value != "" => line += " = \"{e.value}\""
+    if e.checked == true => line += " checked"
+    if e.focused == true => line += " focused"
+    if e.enabled == false => line += " disabled"
+    line
+
+fn start(kind: str, target: str): Screen? =>
+    if kind == "android" => ret android.open(target)
+    if kind == "ios" => ret ios.open(target)
+    web.open(target)
+
+fn done(ok: bool): json => if ok => json("done") else => json(none)
+
+# The screen stays open between calls.
+fn act(mut screen: Screen?, a: json): json =>
+    let action = str(a.action)
+    let target = str(a.target ?? "")
+    if action == "open" =>
+        if let old = screen => old.close()
+        screen = start(str(a.kind ?? "web"), target)
+        ret done(screen != none)
+    if let s = screen =>
+        if action == "look" =>
+            let all = s.try_look()
+            ret if all == none => json(none) else => json(all.map(e => describe(e)).join("\n"))
+        if action == "tap" => ret done(s.try_tap(target))
+        if action == "fill" => ret done(s.try_fill(target, str(a.text ?? "")))
+        if action == "see" =>
+            let e = s.see(target)
+            ret if e == none => json(none) else => json(describe(e))
+        if action == "press" => ret done(s.try_press(target))
+        if action == "swipe" => ret done(s.try_swipe(target))
+        if action == "go" => ret done(s.go(target))
+        if action == "eval" && s.kind == "web" => ret s.eval(target) ?? json(none)
+        if action == "errors" => ret json(s.errors())
+        if action == "close" =>
+            s.close()
+            screen = none
+            ret json("done")
+        if action == "shot" =>
+            let path = run(["mktemp"]).out.trim()
+            let png = if s.try_shot(path) => read_base64(path) else => none
+            run(["rm", "-f", path])
+            ret if png == none => json(none) else => ["png": png]
+        set_error("unknown action {action}")
+    else => set_error("no screen is open; use the action `open` first")
+    none
+
+fn handle(name, a): str? =>
+    let source = str(a.source)
+    let limit = if a.seconds == none => 60.0 else => f64(a.seconds)
+    if name == "flash_check" => ret some(flash(["check", "-", "--json"], source, limit).out)
+    if name == "flash_fix" => ret answer(flash(["fix", "-"], source, limit))
+    if name == "flash_test" => ret answer(flash(["test", "-"], source, limit))
+    if name == "flash_skill" => ret answer(flash(if a.page == none => ["skill"] else => ["skill", str(a.page)], "", limit))
+    answer(flash(["run", "-"], source, limit))
+
+let source = ["source": "string"]
+let timed = ["source": "string", "seconds?": "number"]
+let about = [
+    tool("flash_run", "Compile and run a FLASH program; returns its output. Stops it after `seconds`, or 60", timed),
+    tool("flash_check", "Check a FLASH program; returns diagnostics with fixes as JSON", source),
+    tool("flash_fix", "Apply the suggested fixes; returns the corrected program", source),
+    tool("flash_test", "Run the `test` blocks of a FLASH program", timed),
+    tool("flash_screen", "Control a web page, an Android phone or an iOS simulator that stays open between calls. Actions: open (target: address, or app id; kind: web, android or ios), look (lists elements), tap, fill (target: label or id; text), see (waits for text), press (enter, back, ...), swipe (up, down, left, right), shot (a picture), go (address), eval (JavaScript), errors, close", ["action": "string", "target?": "string", "text?": "string", "kind?": "string"]),
+    tool("flash_skill", "The FLASH language in one page; read it before writing FLASH. Page screens: web, Android, iOS; video: 3D and voice; mcp: MCP; more: details", ["page?": "string"]),
+]
+mut screen: Screen? = none
+mcp.serve("flash", about, (name, a) => if name == "flash_screen" => act(mut screen, a) else => json(handle(name, a)))

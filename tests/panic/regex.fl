@@ -1,0 +1,2 @@
+# panic: regular expression `(a|b`: this `(` is never closed, at character 1 @ 2:7
+print(re.test("a", "(a|b"))

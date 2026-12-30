@@ -1,0 +1,35 @@
+# The functions for phones, with a stand-in for `flash driver` that knows one screen.
+let fake = "{env("TMPDIR") ?? "/tmp"}/flash-fake-driver-{fixed(now() * 1000.0, 0)}"
+write(fake, """#!/bin/sh
+sent=
+while read -r line; do
+  id=$(expr "$line" : '{"id":\([0-9]*\)')
+  echo "$line" | grep -v '"look"\|"info"' | sed 's/"id":[0-9]*,//' >> "$0.log"
+  case "$line" in
+    *'"tap"'*300*) sent=yes; result=true ;;
+    *'"look"'*) result='[{"text":"Name","id":"name","kind":"field","x":50,"y":100,"w":80,"h":20,"enabled":true},{"text":"Send","id":"go","kind":"button","x":50,"y":300,"w":80,"h":20,"enabled":true},{"text":"Send it now","id":"","kind":"text","x":50,"y":350,"w":80,"h":20,"enabled":true},{"text":"Locked","id":"","kind":"button","x":50,"y":400,"w":80,"h":20,"enabled":false}'${sent:+',{"text":"Thanks","id":"","kind":"text","x":1,"y":1,"w":9,"h":9,"enabled":true}'}']' ;;
+    *'"info"'*) result='{"width":100,"height":800}' ;;
+    *missing.app*) echo "{\"id\":$id,\"error\":{\"message\":\"no such app\"}}"; continue ;;
+    *) result=true ;;
+  esac
+  echo "{\"id\":$id,\"result\":$result}"
+done
+""")
+run(["chmod", "+x", fake])
+set_env("FLASH_BIN", fake)
+
+print(android.open("missing.app") == none, error())
+let s = ios.open("com.example.app", "iPhone 17")!
+print(s.see("Thanks", 0.0) == none)
+s.fill("name", "Åse \"1\"")
+s.tap("Send")
+print(s.see("Thanks")!.text, s.look().len)
+print(s.try_swipe("sideways"), error())
+s.swipe("up")
+s.press("back")
+s.go("https://example.com")
+print(s.see("Nothing", 0.0) == none, error())
+print(s.try_tap("Locked"), error())
+s.close()
+print(read("{fake}.log")!.trim())
+run(["rm", fake, "{fake}.log"])

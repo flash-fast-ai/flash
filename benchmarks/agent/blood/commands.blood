@@ -1,0 +1,14 @@
+pub fn main() needs { std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    let commands: Vec<Vec<str>> = [["git", "--version"], ["ls", "/nope"], ["sleep", "5"]]
+    for argv in commands {
+        let cmd = std.sys.argv_command(argv)
+        cmd.timeout_ns = 200_000_000
+        let status = try {
+            if std.sys.Process.run_status(cmd)?.status is .Code(0) { "ok" } else { "failed" }
+        } catch {
+            std.sys.IoError { kind: .TimedOut, .. } => "timeout",
+            _ => ?,
+        }
+        std.sys.Stdio.write_out("${argv[0]} $status\n")?
+    }
+}

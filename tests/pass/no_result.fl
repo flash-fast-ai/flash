@@ -1,0 +1,16 @@
+# Without a written type, a value on one path only is not a result.
+fn log(mut seen: [str], w: str) =>
+    if w == "" => print("empty")
+    else if seen.contains(w) => seen.remove(seen.position(w)!)
+    else => seen.push(w)
+
+fn show(n: i64) =>
+    if n > 1 => ret
+    if n == 0 => to_i64("x") else => print(n)
+for n in 0..3 => show(n)
+
+mut seen = ["a" + str(1)]
+for w in ["", "a1", "b", ""] => log(mut seen, w)
+print(seen)
+seen.each(w => if w == "b" => seen.pop() else => print(w))
+print(seen)

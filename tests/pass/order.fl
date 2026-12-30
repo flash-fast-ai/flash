@@ -1,0 +1,21 @@
+# Operands are evaluated from left to right, also next to list literals.
+fn next(mut n: i64): i64 =>
+    n += 1
+    n
+fn tens(mut n: i64): [i64] =>
+    n *= 10
+    [n]
+
+mut n = 1
+print([next(mut n)] == tens(mut n), n)
+n = 1
+print([n] == tens(mut n), n)
+
+# The parts of a list keep only themselves alive, so this copies nothing.
+mut xs = [1, 1]
+for i in 0..300000 => xs.push((xs[xs.len - 1] + xs[xs.len - 2]) % 1000)
+print(xs.len, xs[300001])
+mut words = ["a" + str(1)]
+words.push(words[0])
+words.push(words[1] + words[0])
+print(words)

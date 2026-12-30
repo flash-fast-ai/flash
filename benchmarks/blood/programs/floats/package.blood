@@ -1,0 +1,6 @@
+Package {
+    name: "p_floats"
+    src: "."
+    entry: "p_floats.main"
+    deps: []
+}

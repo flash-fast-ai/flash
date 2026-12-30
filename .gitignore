@@ -1,0 +1,5 @@
+/target
+/benchmarks/out
+*.o
+.DS_Store
+.env

@@ -1,0 +1,26 @@
+# Files and other programs.
+let dir = "/tmp/flash-test-{fixed(now() * 1000000.0, 0)}"
+assert(run(["mkdir", dir]).ok())
+let file = "{dir}/a.txt"
+assert(write(file, "one\ntwo\n") && append(file, "three"))
+print(read(file)!.lines(), exists(file), exists(dir + "/no"), files(dir)!)
+print(read(dir + "/no") == none, error().contains("No such file"))
+assert(run(["rm", file]).ok() && run(["rmdir", dir]).ok())
+
+let o = run(["sort"], "b\na\n")
+print(o.code, o.out.trim().replace("\n", ","))
+let bad = sh("echo oops >&2; exit 3")
+print(bad.code, bad.err.trim(), bad.ok(), run(["/no/such/program"]).code)
+
+let cat = spawn(["cat"])!
+cat.send("hello")
+print(cat.recv()!)
+cat.send(str(json(["id": 1])))
+print(cat.recv(5.0)!.json_parse()!.id)
+print(cat.recv(0.01), error())
+print(cat.close())
+print(env("HOME") != none, env("NO_SUCH_VARIABLE"), args().len)
+print(read_base64("/") == none, error(), files("/no/such/folder") == none, error())
+print("[{"é".pad_left(3)}|{"日本".pad_right(3)}]")
+print("[{"ab".pad_left(5)}|{"ab".pad_right(4)}]", fixed(3.14159, 2), "ab".repeat(2))
+print(sqrt(16.0), floor(2.7), round(2.5), abs(-3), clamp(12, 0, 10), pow(2, 10))

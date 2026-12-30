@@ -1,0 +1,3 @@
+# panic: integer overflow @ 3:11
+let o: json = ["n": 9223372036854775807]
+print(o.n * o.n)

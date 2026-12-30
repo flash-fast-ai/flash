@@ -1,0 +1,89 @@
+# Json values become the type that is needed.
+let o = json.parse("""{"id": 7, "customer": "Ann", "paid": true, "price": 2.5, "qty": 4, "n": 3, "s": " a,b ", "tags": ["x", "y"], "nums": [1, 2.0, 3], "m": {"a": 1, "b": 2}, "items": [{"p": 1.5, "q": 2}, {"p": 3, "q": 1, "off": true}]}""")!
+struct P: name: str, n: i64, tags: [str], note: str?
+mut totals: [str: f64] = [:]
+if o.paid => totals[o.customer] += o.price * o.qty
+totals[o.id] += o.n
+print(totals)
+let p = P(o.customer, o.n, o.tags, o.note)
+print(p, P(o.s, o.nums[1], o.tags, o.customer))
+let nums: [i64] = o.nums
+let fl: [f64] = o.nums
+let m: [str: i64] = o.m
+let small: [u8] = o.nums
+let mm: [str: [i64?]] = json(["a": json([1, none])])
+print(nums, fl, m, small, mm)
+fn take(n: i64, s: str, f: f64, b: bool): str => "{n} {s} {f} {b}"
+print(take(o.n, o.customer, o.n, o.paid))
+fn back(x): i64 => x.n
+fn opt(x, k): str? => x[k]
+print(back(o), opt(o, "customer"), opt(o, "none"))
+print(o.n + 1, 1 + o.n, o.n * 1.5, o.price * o.qty, o.n + o.qty, o.n - o.price, o.n % o.qty, -o.n, -o.price, o.customer + "!", "<" + o.customer, o.customer + o.s)
+print(o.price > 2, 2 < o.price, o.price <= 2.5, o.n < o.qty, o.customer < "B", "B" < o.customer, o.n >= 3, 3 >= o.n)
+if o.gone => print("no") else => print("gone is false")
+print(!o.gone, o.paid && o.gone, o.gone || o.paid, !o.paid)
+let xs = [10, 20, 30, 40]
+print(xs[o.n], o.tags[o.qty - 3], o.nums[o.nums[0]], o.m[o.tags[0]])
+for i in 0..o.n => print(i)
+for i in o.n..=o.qty => print(i)
+print(o.s.trim().upper(), o.s.split(","), o.customer.contains("nn"), o.tags.contains("y"), o.m.contains("a"), o.m.contains("z"), o.nums.contains(2))
+print(max(1, o.n), min(o.n, o.qty), sqrt(o.qty), fixed(o.price, 2), abs(-o.n), round(o.price))
+print(o.items.map(i => i.p * i.q).sum(), o.items.filter(i => i.off).len, o.items.count(i => !i.off), o.tags[..1], o.customer[1..])
+mut items = o.items
+items.sort_by(i => -i.p)
+print(items)
+mut c: json = [:]
+c.n = 1
+c.n += 1
+c.n *= 2.5
+c.s = "a"
+c.s += "b"
+c.s += o.customer
+print(c, c.n - 1.0)
+mut s = "x"
+s += o.customer
+mut n = 0
+n = o.n
+n += o.qty
+mut t = 0.0
+t += o.n
+t = o.price * 2
+let avg: f64 = o.n / o.qty
+print(s, n, t, avg, o.n / 2, f64(o.n) / o.qty, 7.0 / o.qty)
+mut seen = [:]
+for i in o.tags => seen[i] = o.n
+print(seen, seen.contains(o.tags[0]), seen.get(o.customer))
+print(["git", o.customer], if o.paid => "yes" else => o.customer, to_i64(o.n), to_f64(o.price), to_i64(o.customer), to_i64(o.gone))
+mut sum = 0.0
+sum += o.items.map(i => i.p).sum()
+print(sum, o.items.map(i => i.p).max(), o.nums.sum())
+
+# A key that is new starts with the first value.
+mut sums = [:]
+let rows: json = [["k": "a", "v": 1], ["k": "b", "v": "x"], ["k": "a", "v": 0.5], ["k": "b", "v": "y"]]
+for row in rows =>
+    sums[row.k] += row.v
+print(sums, sums.keys().sorted(k => -k.len))
+
+# Branches with json and another type give json.
+print(["a", o.id], [o.id, "a"], if o.gone => "x" else => o.nope, if o.paid => none else => o.id)
+j_types(o)
+fn j_types(o) =>
+    let pick = o[o.tags[0]] ?? o[o.s] ?? "nothing"
+    let some_text: str? = o.id
+    let nothing: f64? = o.gone
+    print(pick, some_text, nothing, o.n == 3, o.n != 3.0, o.nums == [1, 2, 3])
+    mut out = o
+    out.n += 1
+    out.n -= 0.5
+    out.n %= 2
+    out.items[0].p *= 3
+    out.n /= 2.0
+    out.qty /= 3
+    print(out.n, out.qty, out.items[0], o.n)
+    # What is read stays the same while the variable changes.
+    print(out.customer + change(mut out) + out.customer, out.tags.len)
+fn change(mut x): str =>
+    x.customer = "Bob"
+    x.tags = []
+    "-"

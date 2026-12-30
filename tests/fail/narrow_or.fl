@@ -1,0 +1,3 @@
+# error: E0307 @ 3:20
+let x = to_i64("1")
+print(x != none || x + 1 == 1)

@@ -1,0 +1,28 @@
+struct User: name: str, email: str?
+
+fn find_user(users, name): User? =>
+    for u in users => if u.name == name => ret u
+    none
+
+fn half(n: i64): i64? => if n % 2 == 0 => n / 2 else => none
+fn quarter(n: i64): i64? => half(half(n)?)
+fn first_word(s: str): str? => s.split(" ").get(0)
+
+let users = [User("ann", "ann@x.org"), User("bob", none)]
+print(find_user(users, "bob"), find_user(users, "eve"))
+if let u = find_user(users, "ann") => print(u.name, u.email) else => print("no")
+if let u = find_user(users, "eve") => print(u.name) else => print("nobody")
+print(quarter(12), quarter(6), quarter(7), half(8)! + 1)
+print(half(3) ?? half(5) ?? -1, half(3) == none, half(4) == 2, half(4) != none)
+print(first_word("hello there") ?? "", (users[0].email ?? "-").len)
+print(to_i64("42"), to_i64("4x"), to_f64("2.5"), error())
+
+mut n = 40
+while let h = half(n) =>
+    print(h)
+    n = h
+let nested: i64?? = some(none)
+print(nested == none, i64("7") + 1, f64("1e3"))
+fn names(us): [str]? => some(us.map(u => find_user(us, u.name)!.name))
+print(names(users))
+print("a-b".find("-"), "ab".find("-"))

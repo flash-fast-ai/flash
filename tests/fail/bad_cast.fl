@@ -1,0 +1,2 @@
+# error: E0308 @ 2:24
+fn main() => print(i64(true))

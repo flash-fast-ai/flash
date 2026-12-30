@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 350" role="img" aria-label="Change to output: Python 17 ms, FLASH 18 ms, C 390 ms, Rust 410 ms, Go 450 ms">
+<rect width="580" height="350" rx="16" fill="#ffdf00"/>
+<g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="#141310"><text x="28" y="46" font-size="26" font-weight="800">Change to output</text>
+<text x="28" y="74" font-size="16">Edit a tiny program, wait for its result</text>
+<text x="28" y="127" font-size="19" font-weight="500">Python</text><rect x="120" y="107" width="12" height="28" fill="#141310"/><text x="142" y="127" font-size="19" font-weight="700">17 ms</text>
+<text x="28" y="173" font-size="19" font-weight="700">FLASH</text><rect x="120" y="153" width="13" height="28" fill="#e5261f"/><text x="143" y="173" font-size="19" font-weight="700">18 ms</text>
+<text x="28" y="219" font-size="19" font-weight="500">C</text><rect x="120" y="199" width="286" height="28" fill="#141310"/><text x="416" y="219" font-size="19" font-weight="700">390 ms</text>
+<text x="28" y="265" font-size="19" font-weight="500">Rust</text><rect x="120" y="245" width="301" height="28" fill="#141310"/><text x="431" y="265" font-size="19" font-weight="700">410 ms</text>
+<text x="28" y="311" font-size="19" font-weight="500">Go</text><rect x="120" y="291" width="330" height="28" fill="#141310"/><text x="460" y="311" font-size="19" font-weight="700">450 ms</text>
+</g></svg>

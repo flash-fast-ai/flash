@@ -1,0 +1,4 @@
+# panic: index -1 is out of range, length 1 @ 4:4
+mut xs = [1]
+let i = -1
+xs[i] = 5

@@ -1,0 +1,6 @@
+Package {
+    name: "p_regex"
+    src: "."
+    entry: "p_regex.main"
+    deps: [Dep { name: "regex", source: .Blood }]
+}

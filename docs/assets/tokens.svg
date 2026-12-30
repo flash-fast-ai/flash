@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 350" role="img" aria-label="Tokens to write: FLASH 375, Python 515, Blood 1,426">
+<rect width="580" height="350" rx="16" fill="#ffdf00"/>
+<g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="#141310"><text x="28" y="46" font-size="26" font-weight="800">Tokens to write</text>
+<text x="28" y="74" font-size="16">The same six everyday programs</text>
+<text x="28" y="142" font-size="19" font-weight="700">FLASH</text><rect x="120" y="122" width="87" height="28" fill="#e5261f"/><text x="217" y="142" font-size="19" font-weight="700">375</text>
+<text x="28" y="219" font-size="19" font-weight="500">Python</text><rect x="120" y="199" width="119" height="28" fill="#141310"/><text x="249" y="219" font-size="19" font-weight="700">515</text>
+<text x="28" y="296" font-size="19" font-weight="500">Blood</text><rect x="120" y="276" width="330" height="28" fill="#141310"/><text x="460" y="296" font-size="19" font-weight="700">1,426</text>
+</g></svg>

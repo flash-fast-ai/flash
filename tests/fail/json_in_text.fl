@@ -1,0 +1,2 @@
+# error: E0003 @ 2:19
+print(json.parse("{"a": 1}"))

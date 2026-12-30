@@ -1,0 +1,6 @@
+Package {
+    name: "p_orders"
+    src: "."
+    entry: "p_orders.main"
+    deps: []
+}

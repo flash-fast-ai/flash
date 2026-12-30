@@ -1,0 +1,10 @@
+struct Body: pos, vel: f64
+
+fn step(b, dt) =>
+    let vel = b.vel - b.pos * dt
+    Body(b.pos + vel * dt, vel)
+
+fn main() =>
+    mut b = Body(1, 0)
+    for _i in 0..20_000_000 => b = step(b, 0.001)
+    print(i64(b.pos * 1e6))

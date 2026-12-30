@@ -1,0 +1,7 @@
+mut n = 0
+mut sum = 0.0
+for o in json.parse(read(args()[0])!)! =>
+    if o.paid && o.price > 100 =>
+        n += 1
+        sum += o.price
+print(n, "{sum:.2f}")

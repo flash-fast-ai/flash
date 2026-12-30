@@ -1,0 +1,16 @@
+Flash 1 2.5 null true 3
+{"name":"Flash","tags":["fast",1,null],"size":{"w":2.5},"ok":true}
+Flash! 2 2.5 true
+{"name":"changed","tags":["fast",1,null,{"a":1}],"size":{"w":2.5,"h":3},"ok":true,"new":[1,2]}
+Flash false true
+fast
+1
+null
+w 2.5
+{"x":1.0,"y":2.0} {"a":1,"b":[null,"x","c"]} 1.8446744073709552e+19
+default true true
+true invalid json at byte 3: expected a value
+[1,"two",3.0,{"four":4}] 4 [1]
+{"a":{"b":{"c":"deep"}}}
+has Flash
+["name", "tags", "size", "ok"]

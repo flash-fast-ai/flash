@@ -1,0 +1,2 @@
+# panic: regular expression `é(?=b)`: looking ahead or behind is not supported; match more and use a group, at character 2 @ 2:7
+print(re.test("a", "é(?=b)"))

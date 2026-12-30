@@ -1,0 +1,60 @@
+# What the compiler leaves out must not be missed: see docs/adr/0011-less-work.md.
+struct Tree: name: str, parts: [Tree]
+
+fn grow(d: i64): Tree => if d == 0 => Tree("leaf", []) else => Tree("d{d}", [grow(d - 1), grow(d - 1)])
+fn leaves(t: Tree): i64 =>
+    if t.parts.len == 0 => ret 1
+    mut n = 0
+    for p in t.parts => n += leaves(p)
+    n
+
+# Two names for one list: writing through one must not change the other.
+fn mix(mut to: [f64], from: [f64], times: i64) =>
+    for t in 0..times =>
+        for i in 0..to.len =>
+            for j in 0..from.len => to[i] += from[j] * 0.5
+fn shift(mut a: [i64]) =>
+    let old = a
+    for i in 0..a.len => a[i] = old[(i + 1) % old.len]
+
+fn numbers(text: str) =>
+    mut whole = 0
+    mut sum = 0.0
+    mut bad = 0
+    for line in text.lines() =>
+        if to_i64(line) != none => whole += 1
+        let n = to_f64(line)
+        if n == none => bad += 1 else => sum += n!
+    print(whole, sum, bad)
+
+fn people(text: str) =>
+    let j = json.parse(text)
+    if j == none =>
+        print("wrong:", error())
+        ret
+    mut total = 0
+    for p in j!["people"] => total += i64(p["age"])
+    print(total, j!["people"].len, j!["people"][0]["tags"][1])
+
+fn main() =>
+    let t = grow(6)
+    let copy = t
+    print(leaves(t), copy.name, copy.parts[1].parts[0].name)
+    mut kept: [Tree] = []
+    for i in 0..5 => kept.push(grow(i))
+    kept[4].parts[0] = kept[2]
+    print(kept[4].parts[0].name, kept[4].parts[1].name, kept[2].parts.len, leaves(kept[4]))
+
+    mut a = [1.0, 2.0, 3.0, 4.0, 5.0]
+    let b = a
+    mix(mut a, b, 3)
+    print(a, b)
+    mut c = [1, 2, 3, 4]
+    let d = c
+    shift(mut c)
+    print(c, d)
+
+    numbers("1\n2.5\r\n-3e2\n\nx\n 7\n9223372036854775807\n9223372036854775808")
+    people("\{\"skip\": [1, \{\"age\": 5}], \"people\": [\{\"age\": 40, \"tags\": [\"x\", \"y\"], \"more\": \{}}, \{\"tags\": [], \"age\": 2}]}")
+    people("\{\"people\": [\{\"age\": 40, \"skip\": [1, 2}]}")
+    people("\{\"people\": []} x")

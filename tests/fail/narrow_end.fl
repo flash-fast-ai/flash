@@ -1,0 +1,4 @@
+# error: E0307 @ 4:7
+let x = to_i64("1")
+if x != none => print(x + 1)
+print(x + 1)

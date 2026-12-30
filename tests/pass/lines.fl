@@ -1,0 +1,17 @@
+fn f(s: str): i64 =>
+    for i, l in s.lines() =>
+        if l == "c" => ret i
+    -1
+mut s = "a\nb\r\n\nc\n"
+for l in s.lines() =>
+    s += l + "!"
+    if l == "b" => continue
+    if l == "" => break
+    print("[{l}]")
+print(s.len, f("a\nb\nc\r"), f(""), f("\n\n"))
+for i, l in "x\ny".lines() => print(i, l)
+let all = "p\nq".lines()
+for l in all => print(l)
+mut keep: [str] = []
+for l in "k1\nk2\n".lines() => keep.push(l)
+print(keep)

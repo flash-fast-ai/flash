@@ -1,0 +1,11 @@
+fn is_prime(n) =>
+    mut d = 2
+    while d * d <= n =>
+        if n % d == 0 => ret false
+        d += 1
+    true
+
+fn main() =>
+    mut count = 0
+    for n in 2..1_000_000 => if is_prime(n) => count += 1
+    print(count)

@@ -1,0 +1,4 @@
+# error: E0211 @ 4:6
+fn grow(mut xs) => xs.push(1)
+mut a = [0]
+grow(a)

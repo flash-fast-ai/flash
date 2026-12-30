@@ -1,0 +1,460 @@
+
+# ---- Screens: web pages, Android and iOS, with the same functions ----
+
+# `web` screens talk to a browser of the Chrome family; the others to `flash driver`.
+struct Screen:
+    kind: str
+    id: i64
+    session: str
+
+# Sends a request and waits for its answer. None after an error.
+fn screen_ask(s: Screen, method: str, params: json, seconds: f64): json? =>
+    let id = next_id()
+    mut m: json = ["id": id, "method": method, "params": params]
+    if s.session != "" => m.sessionId = s.session
+    if !proc_send(s.id, str(m), seconds) => ret none
+    let end = now() + seconds
+    while true =>
+        let left = end - now()
+        if left <= 0.0 =>    # Also if other messages keep coming.
+            set_error("no answer in time")
+            ret none
+        let msg = json_parse(proc_recv(s.id, left)?) ?? json(none)
+        if msg.id == id =>
+            if msg.error == none => ret some(msg.result)
+            set_error(str(msg.error.message))
+            ret none
+        # A dialog stops the page until somebody answers it.
+        if msg.method == "Page.javascriptDialogOpening" =>
+            proc_send(s.id, str(json(["id": 0, "method": "Page.handleJavaScriptDialog", "params": ["accept": true], "sessionId": msg.sessionId])), 10.0)
+
+fn screen_do(s: Screen, method: str, params: json): bool => screen_ask(s, method, params, 30.0) != none
+
+# Ends the program with the reason if something did not work.
+fn screen_sure(ok: bool) =>
+    if !ok => panic(error())
+
+fn screen_fail(why: str): bool =>
+    set_error(why)
+    false
+
+fn screen_close(s: Screen) =>
+    if s.kind == "web" => screen_ask(Screen("web", s.id, ""), "Browser.close", [:], 5.0)
+    proc_close(s.id)
+fn close(s: Screen) => screen_close(s)
+
+# ---- Web ----
+
+fn web_browser(): str? =>
+    if let b = env("FLASH_BROWSER") =>
+        if exists(b) || (!b.contains("/") && (env("PATH") ?? "").split(":").any(dir => exists("{dir}/{b}"))) => ret some(b)
+        set_error("FLASH_BROWSER is \"{b}\", but there is no such program")
+        ret none
+    for name in ["Google Chrome", "Chromium", "Microsoft Edge", "Brave Browser"] =>
+        let path = "/Applications/{name}.app/Contents/MacOS/{name}"
+        if exists(path) => ret some(path)
+    for name in ["google-chrome", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"] =>
+        for dir in (env("PATH") ?? "").split(":") =>
+            if exists("{dir}/{name}") => ret some("{dir}/{name}")
+    set_error("no browser found; install Chrome, or set FLASH_BROWSER to a browser of the Chrome family")
+    none
+
+# The browser uses files 3 and 4 for messages, and a profile of its own that is
+# removed afterwards, also when this program fails. A request to stop must not
+# stop that, and helpers of the browser may still write for a moment.
+fn web_script(): str => """
+d=$(mktemp -d) || exit 1
+exec 3<&0 4>&1 </dev/null >/dev/null 2>&1    # before `&`: some shells give what follows it an empty input
+"$0" "$@" --user-data-dir="$d" &
+exec 3<&- 4>&-
+trap : TERM INT HUP
+wait $! || wait $!
+trap '' TERM INT HUP
+for i in 1 2 3 4 5; do rm -rf "$d" && sleep 0.1 && [ ! -e "$d" ] && exit; sleep 0.2; done
+"""
+
+fn web_start(url: str, visible: bool): Screen? => web_start(url, visible, [])
+fn web_start(url: str, visible: bool, more: [str]): Screen? =>
+    mut cmd = ["/bin/sh", "-c", web_script(), web_browser()?, "--remote-debugging-pipe", "--no-first-run"]
+    cmd.extend(["--no-default-browser-check", "--disable-background-networking", "--disable-sync"])
+    cmd.extend(["--password-store=basic", "--use-mock-keychain", "--hide-scrollbars", "--window-size=1280,800"])
+    if !visible => cmd.push("--headless=new")
+    cmd.extend(more)
+    let id = proc_spawn(cmd, 0)?
+    let b = Screen("web", id, "")
+    let page = screen_ask(b, "Target.createTarget", ["url": "about:blank"], 30.0) ?? json(none)
+    if page == none =>
+        let why = error()
+        proc_close(id)
+        set_error("the browser {cmd[3]} did not start: {why}")
+        ret none
+    let s = screen_ask(b, "Target.attachToTarget", ["targetId": page.targetId, "flatten": true], 30.0)?
+    let r = Screen("web", id, str(s.sessionId))
+    screen_ask(r, "Page.enable", [:], 30.0)?
+    if !web_go(r, url) =>
+        screen_close(r)
+        ret none
+    some(r)
+
+# Opens a page in a hidden browser; `web.show` opens a window you can watch.
+fn web_open(url: str): Screen? => web_start(url, false)
+fn web_show(url: str): Screen? => web_start(url, true)
+
+# What a person means by an address: a file, `localhost:3000`, `example.com`.
+fn web_address(url: str): str =>
+    if exists(url) =>
+        ret "file://" + absolute(url).replace("%", "%25").replace("#", "%23").replace("?", "%3F")
+    if url.contains("://") || ["about", "data", "file", "blob", "javascript"].contains(url.split(":")[0]) => ret url
+    let host = url.split("/")[0].split(":")[0]
+    if host == "localhost" || host.ends_with(".localhost") || host.starts_with("127.") || host == "0.0.0.0" || host == "[" => ret "http://{url}"
+    "https://{url}"
+
+fn web_go(s: Screen, url: str): bool =>
+    if [".", "/"].contains(url[..min(1, url.chars().len)]) && !exists(url) => ret screen_fail("there is no file {url}")
+    let full = web_address(url)
+    if let r = screen_ask(s, "Page.navigate", ["url": full], 60.0) =>
+        if r.errorText == none =>
+            # A page that shows, but still loads a picture after 30 seconds, is good enough.
+            let state = web_eval(s, "new Promise(r => (document.readyState == 'complete' && r('ok'), addEventListener('load', () => r('ok')), setTimeout(() => r(document.readyState), 30000)))", 40.0)
+            if state != none && state! != "loading" => ret true
+            ret screen_fail("{full} did not load in 30 seconds")
+        ret screen_fail("{full}: {r.errorText}")
+    screen_fail("{full}: {error()}")
+
+# The value of a JavaScript expression; promises are waited for.
+fn web_eval(s: Screen, js: str, seconds: f64): json? =>
+    let r = screen_ask(s, "Runtime.evaluate", ["expression": js, "awaitPromise": true, "returnByValue": true, "userGesture": true], seconds)?
+    if r.exceptionDetails == none => ret some(r.result.value ?? r.result.unserializableValue)    # the text "NaN", "Infinity"
+    set_error(str(r.exceptionDetails.exception.description ?? r.exceptionDetails.text))
+    none
+fn eval(s: Screen, js: str): json? =>
+    if s.kind != "web" => panic("`eval` runs JavaScript, so it needs a web page")
+    web_eval(s, js, 60.0)
+
+# In the page: lists the elements, or waits for the one that is wanted. It looks
+# again every few milliseconds, so nothing has to guess how long to wait.
+fn web_script_find(): str => """
+(async (want, use, ms) => {
+  const end = Date.now() + ms, clean = s => String(s || "").replace(/\s+/g, " ").trim();
+  const usable = "a[href],button,input,select,textarea,summary,[contenteditable=''],[contenteditable=true],[onclick],[role=button],[role=link],[role=checkbox],[role=switch],[role=tab],[role=menuitem],[role=option],[role=radio],[role=combobox],[role=textbox]";
+  const kind = e => {
+    const t = e.tagName, r = e.getAttribute("role") || "", y = (e.type || "").toLowerCase();
+    if (/^(checkbox|radio|switch)$/.test(r) || t == "INPUT" && /^(checkbox|radio)$/.test(y)) return "switch";
+    if (r == "button" || t == "BUTTON" || t == "SUMMARY" || t == "INPUT" && /^(button|submit|reset|image)$/.test(y)) return "button";
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(t) || e.isContentEditable || /^(textbox|combobox)$/.test(r)) return "field";
+    if (r == "link" || t == "A") return "link";
+    if (t == "IMG" || t == "SVG" || r == "img") return "image";
+    return e.matches(usable) ? "button" : "text";
+  };
+  // The words of a label, without what its own field contains.
+  const label = l => { const c = l.cloneNode(true); c.querySelectorAll("select,textarea,input,script,style").forEach(x => x.remove()); return c.textContent; };
+  const names = (e, k) => {
+    const by = (e.getAttribute("aria-labelledby") || "").split(" ").map(i => i && e.getRootNode().getElementById?.(i)?.innerText).join(" ");
+    const own = k == "field" || k == "switch" ? "" : e.tagName == "LABEL" ? label(e) : e.innerText;
+    return [e.getAttribute("aria-label"), by, ...[...(e.labels || [])].map(label), own, k == "button" && e.value,
+      e.placeholder, e.alt, e.title, k == "field" && e.name].map(clean).filter(Boolean);
+  };
+  const box = e => {
+    const b = e.getBoundingClientRect(), r = {x: b.x, y: b.y, w: b.width, h: b.height};
+    for (let f = e.ownerDocument.defaultView?.frameElement; f; f = f.ownerDocument.defaultView?.frameElement) {
+      const o = f.getBoundingClientRect(); r.x += o.x + f.clientLeft; r.y += o.y + f.clientTop;
+    }
+    return r;
+  };
+  const all = () => {
+    const out = [];
+    const walk = (root, inside) => {
+      for (const e of root.children || []) {
+        if (!e.checkVisibility || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(e.tagName)) continue;
+        if (!e.checkVisibility({visibilityProperty: true, opacityProperty: true}) && getComputedStyle(e).display != "contents") {
+          if (getComputedStyle(e).display == "none") continue;
+        } else {
+          const k = kind(e), use = e.matches(usable), b = e.getBoundingClientRect();
+          const words = [...e.childNodes].some(n => n.nodeType == 3 && n.data.trim());
+          if (b.width > 0 && b.height > 0 && (use || k == "image" || !inside && words && !(e.control && e.control.checkVisibility({opacityProperty: true})) || e.dataset.testid)) out.push([e, k]);
+          if (use) inside = true;
+        }
+        if (e.shadowRoot) walk(e.shadowRoot, inside);
+        if (e.tagName == "IFRAME") try { e.contentDocument?.body && walk(e.contentDocument.body, inside); } catch {}
+        walk(e, inside);
+        if (e.matches(usable)) inside = root.closest?.(usable) != null;
+      }
+    };
+    walk(document.documentElement, false);
+    return out;
+  };
+  const describe = ([e, k]) => {
+    const b = box(e), id = e.id || e.dataset.testid || "";
+    return {text: names(e, k)[0] || "", id, kind: k, x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2), w: Math.round(b.w), h: Math.round(b.h),
+      enabled: !e.disabled && e.getAttribute("aria-disabled") != "true", focused: e.getRootNode().activeElement == e,
+      checked: e.checked === true || e.getAttribute("aria-checked") == "true",
+      value: k == "field" && e.type != "password" ? clean(e.tagName == "SELECT" ? e.selectedOptions[0]?.text : e.value ?? e.innerText) : ""};
+  };
+  if (want === null) return all().map(describe);
+  const css = /^([#.][\w-]|\[)/.test(want), low = clean(want).toLowerCase();
+  const max1 = a => Math.max(0, ...a);
+  const pick = () => {
+    if (css) { const e = document.querySelector(want); return e && [e, kind(e)]; }
+    let best = null, score = 0;
+    for (const p of all()) {
+      const [e, k] = p, ns = names(e, k), ids = [e.id, e.dataset.testid, e.name];
+      let n = ns.includes(want) ? 5 : want && ids.includes(want) ? 4 : ns.some(t => t.toLowerCase() == low) ? 3 : max1(ns.map(t => t.toLowerCase()).filter(t => low && t.includes(low)).map(t => 1 + 0.4 * low.length / t.length));
+      if (use == "field" && k != "field") n = 0;
+      if (n && k != "text" && k != "image") n += 0.5;
+      if (n > score) { best = p; score = n; }
+    }
+    return best;
+  };
+  const wait = t => new Promise(r => setTimeout(r, t));
+  let why = "";
+  for (;;) {
+    const p = pick();
+    if (p) {
+      const e = p[0], d = describe(p);
+      if (use == "see") { if (d.w > 0 && d.h > 0 && e.checkVisibility()) return d; why = "is hidden"; }
+      else if (!d.enabled) why = "is disabled";
+      else if (use == "field" && e.readOnly) why = "is read-only";
+      else if (use == "field" && e.type == "file") why = "takes files, not text";
+      else {
+        const inView = () => { const b = box(e); return b.x + b.w / 2 >= 0 && b.y + b.h / 2 >= 0 && b.x + b.w / 2 < innerWidth && b.y + b.h / 2 < innerHeight; };
+        if (!inView()) e.scrollIntoView({block: "center", inline: "center", behavior: "instant"});
+        const a = box(e); await wait(16); const b = box(e);
+        if (a.x != b.x || a.y != b.y) { why = "keeps moving"; if (Date.now() < end) continue; }
+        const x = b.x + b.w / 2, y = b.y + b.h / 2;
+        let hit = document.elementFromPoint(x, y);
+        for (let i = 0; hit && i < 20; i++) {
+          let next = hit.shadowRoot?.elementFromPoint(x, y);
+          if (hit.tagName == "IFRAME") { const o = box(hit); try { next = hit.contentDocument?.elementFromPoint(x - o.x - hit.clientLeft, y - o.y - hit.clientTop); } catch {} }
+          if (!next || next == hit) break;
+          hit = next;
+        }
+        const same = (a, b) => { for (; b; b = b.parentNode || b.host) if (a == b) return true; return false; };
+        if (hit && (same(e, hit) || same(hit, e) && !hit.matches("dialog,[role=dialog]") || [...(e.labels || [])].some(l => same(l, hit)))) {
+          if (use == "field") {
+            globalThis[Symbol.for("flash")] = e;
+            if (e.tagName == "SELECT") return {...d, x, y, select: [...e.options].map(o => o.text)};
+            const like = {date: "2026-01-31", time: "14:30", month: "2026-01", week: "2026-W05", "datetime-local": "2026-01-31T14:30", color: "#ff8800", range: `a number from ${e.min || 0} to ${e.max || 100}`}[e.type];
+            if (like) return {...d, x, y, like};
+            e.focus(); if (e.select) e.select(); else getSelection().selectAllChildren(e);
+          }
+          return {...d, x, y};
+        }
+        why = hit ? "is covered by " + hit.cloneNode(false).outerHTML.slice(0, 120) : "is outside the page";
+      }
+    } else why = "";
+    if (Date.now() >= end) return {missing: true, why, seen: all().map(describe).map(d => d.text || d.id).filter(Boolean).slice(0, 40)};
+    await wait(10);
+  }
+})
+"""
+
+# Finds an element in the page. A page that changes meanwhile is asked again.
+fn web_find(s: Screen, want: json, way: str, seconds: f64): json? =>
+    let end = now() + seconds
+    let js = web_script_find()
+    while true =>
+        let ms = i64(max(end - now(), 0.0) * 1000.0)
+        if let r = web_eval(s, "{js}(...{json([want, json(way), json(ms)])})", seconds + 30.0) => ret some(r)
+        let why = error()
+        if !(why.contains("context") || why.contains("navigated")) || now() > end + 5.0 => ret none
+        sleep(0.01)
+
+fn web_mouse(s: Screen, kind: str, x: f64, y: f64, down: i64): bool =>
+    screen_do(s, "Input.dispatchMouseEvent", ["type": kind, "x": x, "y": y, "button": if down > 0 => "left" else => "none", "clickCount": down])
+
+fn web_tap(s: Screen, x: f64, y: f64): bool =>
+    web_mouse(s, "mouseMoved", x, y, 0) && web_mouse(s, "mousePressed", x, y, 1) && web_mouse(s, "mouseReleased", x, y, 1)
+
+fn web_key(s: Screen, name: str): bool =>
+    let keys: json = [
+        "enter": ["Enter", 13, "\r"], "tab": ["Tab", 9, ""], "delete": ["Backspace", 8, ""], "escape": ["Escape", 27, ""],
+        "up": ["ArrowUp", 38, ""], "down": ["ArrowDown", 40, ""], "left": ["ArrowLeft", 37, ""], "right": ["ArrowRight", 39, ""],
+        "space": [" ", 32, " "], "home": ["Home", 36, ""], "end": ["End", 35, ""],
+    ]
+    # The answer can get lost when the page goes away.
+    if name == "back" => ret web_eval(s, "history.back()", 10.0) != none || error().contains("navigated")
+    let k = keys[name]
+    if k == none => ret screen_fail("unknown key \"{name}\"; use one of {keys.keys().join(", ")}, back")
+    mut e: json = ["type": "keyDown", "key": k[0], "code": k[0], "windowsVirtualKeyCode": k[1]]
+    if k[2] != "" => e.text = k[2]
+    if !screen_do(s, "Input.dispatchKeyEvent", e) => ret false
+    e.type = "keyUp"
+    screen_do(s, "Input.dispatchKeyEvent", e)
+
+# ---- Android and iOS ----
+
+fn device_open(kind: str, app: str, device: str): Screen? =>
+    mut cmd = [env("FLASH_BIN") ?? "flash", "driver", kind]
+    if device != "" => cmd.push(device)
+    let s = Screen(kind, proc_spawn(cmd, 10)?, "")
+    # The first start on a computer builds the helper.
+    if screen_ask(s, "info", [:], 300.0) == none || (app != "" && !screen_go(s, app)) =>
+        let why = error()
+        proc_close(s.id)
+        set_error(why)
+        ret none
+    some(s)
+
+# `app` is a package name, bundle id or address; "" keeps what is in front.
+fn android_open(app: str): Screen? => device_open("android", app, "")
+fn android_open(app: str, device: str): Screen? => device_open("android", app, device)
+fn ios_open(app: str): Screen? => device_open("ios", app, "")
+fn ios_open(app: str, device: str): Screen? => device_open("ios", app, device)
+
+fn device_score(e: json, want: str, way: str): f64 =>
+    let text = str(e.text)
+    let low = text.lower()
+    let w = want.lower()
+    if want == "" || (way == "field" && e.kind != "field") => ret 0.0
+    let n = if text == want => 5.0 else if e.id == want => 4.0 else if low == w => 3.0 else if w != "" && low.contains(w) => 1.0 + 0.4 * f64(w.len) / f64(low.len) else => 0.0
+    if n > 0.0 && e.kind != "text" && e.kind != "image" => n + 0.5 else => n
+
+fn device_find(s: Screen, want: str, way: str, seconds: f64): json? =>
+    let end = now() + seconds
+    while true =>
+        mut best: json = none
+        mut score = 0.0
+        mut why = ""
+        let all = screen_ask(s, "look", [:], 30.0)?
+        for e in all =>
+            let n = device_score(e, want, way)
+            if n > score =>
+                best = e
+                score = n
+        if best != none =>
+            if way == "see" || best.enabled != false => ret some(best)
+            why = "is disabled"
+        if now() >= end =>
+            mut seen: [str] = []
+            for e in all =>
+                if e.text != "" => seen.push(str(e.text)) else if e.id != "" => seen.push(str(e.id))
+            ret some(json(["missing": true, "why": why, "seen": seen]))
+        sleep(0.03)
+
+# ---- The same for every screen ----
+
+# Goes to an address, or puts an app in front.
+fn screen_go(s: Screen, to: str): bool =>
+    if s.kind == "web" => ret web_go(s, to)
+    let what = if to.contains("://") => "url" else => "app"
+    screen_ask(s, "open", [what: to], 60.0) != none
+fn go(s: Screen, to: str): bool => screen_go(s, to)
+
+# Every element a person can see or use: text, id, kind, x, y, w, h, enabled,
+# focused, checked, value.
+fn try_look(s: Screen): [json]? =>
+    let all = if s.kind == "web" => web_find(s, none, "see", 5.0)? else => screen_ask(s, "look", [:], 30.0)?
+    mut out: [json] = []
+    # Boxes without words only make the list long.
+    for e in all => if e.text != "" || e.kind != "other" => out.push(e)
+    some(out)
+fn look(s: Screen): [json] =>
+    if let all = try_look(s) => ret all
+    panic(error())
+
+fn screen_find(s: Screen, want: str, way: str, seconds: f64): json? =>
+    let e = if s.kind == "web" => web_find(s, want, way, seconds)? else => device_find(s, want, way, seconds)?
+    if e.missing == none => ret some(e)
+    let what = if way == "field" => "field " else => ""
+    if e.why != "" => set_error("{what}\"{want}\" {e.why}")
+    else => set_error("no {what}\"{want}\" on the screen after {seconds} seconds; it shows {e.seen}")
+    none
+
+# Waits until text, or an element with this label or id, is visible.
+fn see(s: Screen, want: str): json? => screen_find(s, want, "see", 5.0)
+fn see(s: Screen, want: str, seconds: f64): json? => screen_find(s, want, "see", seconds)
+
+# Finds and taps. A phone may move the element meanwhile; then it looks again.
+fn screen_tap(s: Screen, want: str, way: str): json? =>
+    let end = now() + 5.0
+    while true =>
+        let e = screen_find(s, want, way, max(end - now(), 0.0))?
+        if s.kind == "web" => ret if web_tap(s, f64(e.x), f64(e.y)) => some(e) else => none
+        if way == "field" && e.focused == true => ret some(e)
+        if screen_do(s, "tap", ["x": e.x, "y": e.y, "text": e.text, "id": e.id]) => ret some(e)
+        if !error().starts_with("moved") || now() > end => ret none
+
+# Taps what has this text, label or id. Stops the program if it is not there
+# within 5 seconds; `try_tap` returns false instead, as the other `try_` functions.
+fn try_tap(s: Screen, want: str): bool => screen_tap(s, want, "tap") != none
+fn try_tap(s: Screen, x: f64, y: f64): bool =>
+    if s.kind == "web" => web_tap(s, x, y) else => screen_do(s, "tap", ["x": x, "y": y])
+fn tap(s: Screen, want: str) => screen_sure(try_tap(s, want))
+fn tap(s: Screen, x: f64, y: f64) => screen_sure(try_tap(s, x, y))
+
+# Replaces the content of a field, found by its label, placeholder or id.
+fn try_fill(s: Screen, field: str, text: str): bool =>
+    let e = (if s.kind == "web" => screen_find(s, field, "field", 5.0) else => screen_tap(s, field, "field")) ?? json(none)
+    if e == none => ret false
+    if s.kind != "web" =>
+        # A tap while the screen still moves may not reach the field.
+        if !screen_do(s, "clear", [:]) && !(screen_do(s, "tap", ["x": e.x, "y": e.y]) && screen_do(s, "clear", [:])) => ret false
+        ret (text == "" || screen_do(s, "type", ["text": text]))
+    if e.select != none =>
+        let js = "(o => \{ const s = globalThis[Symbol.for('flash')], i = [...s.options].findIndex(x => x.text == o || x.value == o); if (i < 0) return false; s.selectedIndex = i; s.dispatchEvent(new Event('input', \{bubbles: true\})); s.dispatchEvent(new Event('change', \{bubbles: true\})); return true \})(...{json([text])})"
+        if (web_eval(s, js, 10.0) ?? json(none)) == true => ret true
+        ret screen_fail("\"{field}\" has no choice \"{text}\"; it has {e.select}")
+    # Pickers do not take typed text; React sees only the setter of the browser.
+    if e.like != none =>
+        let js = """(v => { const e = globalThis[Symbol.for("flash")], w = e.ownerDocument.defaultView, same = s => s.toLowerCase().replace(" ", "T");
+            const set = x => Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set.call(e, x), old = e.value;
+            set(v); if (same(e.value) != same(v)) { set(old); return false; }
+            e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true})); return true; })"""
+        if (web_eval(s, "{js}(...{json([text])})", 10.0) ?? json(none)) == true => ret true
+        ret screen_fail("\"{field}\" does not take \"{text}\"; it needs {e.like}")
+    if text == "" => web_key(s, "delete") else => screen_do(s, "Input.insertText", ["text": text])
+fn fill(s: Screen, field: str, text: str) => screen_sure(try_fill(s, field, text))
+
+# Keys: enter, back, home, delete, tab; on the web also escape, up, down, ...
+fn try_press(s: Screen, key: str): bool =>
+    if s.kind == "web" => web_key(s, key) else => screen_do(s, "key", ["name": key])
+fn press(s: Screen, key: str) => screen_sure(try_press(s, key))
+
+# Turns a phone: "portrait" or "landscape".
+fn rotate(s: Screen, to: str) => screen_sure(screen_do(s, "rotate", ["to": to]))
+# Installs an `.apk` or `.app`.
+fn install(s: Screen, path: str) => screen_sure(screen_ask(s, "install", ["path": absolute(path)], 300.0) != none)
+
+# Moves the content like a finger: "up" shows what is further down.
+fn try_swipe(s: Screen, way: str): bool =>
+    if !["up", "down", "left", "right"].contains(way) => ret screen_fail("swipe goes up, down, left or right, not \"{way}\"")
+    let dx = if way == "left" => -1.0 else if way == "right" => 1.0 else => 0.0
+    let dy = if way == "up" => -1.0 else if way == "down" => 1.0 else => 0.0
+    if s.kind == "web" => ret web_eval(s, "scrollBy(innerWidth * {-0.8 * dx}, innerHeight * {-0.8 * dy})", 10.0) != none
+    let i = screen_ask(s, "info", [:], 30.0) ?? json(none)
+    if i == none => ret false
+    let w = f64(i.width)
+    let h = f64(i.height)
+    screen_do(s, "swipe", ["x": w * (0.5 - 0.3 * dx), "y": h * (0.5 - 0.25 * dy), "to_x": w * (0.5 + 0.3 * dx), "to_y": h * (0.5 + 0.25 * dy), "seconds": 0.2])
+fn swipe(s: Screen, way: str) => screen_sure(try_swipe(s, way))
+
+# Writes a picture of the screen, as PNG.
+fn try_shot(s: Screen, path: str): bool =>
+    if s.kind != "web" => ret screen_do(s, "shot", ["path": absolute(path)])
+    let r = screen_ask(s, "Page.captureScreenshot", ["format": "png", "optimizeForSpeed": true], 30.0) ?? json(none)
+    r != none && write_base64(path, str(r.data))
+fn shot(s: Screen, path: str) => screen_sure(try_shot(s, path))
+
+# What went wrong in the page: errors, failed requests and `console.error`.
+fn errors(s: Screen): [str] =>
+    mut out: [str] = []
+    if s.kind != "web" => ret out
+    for part in ["Log", "Runtime"] =>
+        let id = next_id()
+        proc_send(s.id, str(json(["id": id, "method": "{part}.enable", "sessionId": s.session])), 10.0)
+        while let line = proc_recv(s.id, 10.0) =>
+            let m = json_parse(line) ?? json(none)
+            if m.id == id => break
+            let p = m.params
+            if m.method == "Log.entryAdded" && p.entry.level == "error" => out.push("{p.entry.text} {p.entry.url ?? ""}".trim())
+            if m.method == "Runtime.exceptionThrown" => out.push(str(p.exceptionDetails.exception.description ?? p.exceptionDetails.text))
+            if m.method == "Runtime.consoleAPICalled" && p.type == "error" =>
+                mut words: [str] = []
+                for a in p.args => words.push(str(a.value ?? a.description))
+                out.push(words.join(" "))
+        screen_do(s, "{part}.disable", [:])
+    out
+
+# The size of a web page's window; up to 600 wide it behaves like a phone.
+fn size(s: Screen, w: i64, h: i64) =>
+    screen_sure(screen_do(s, "Emulation.setDeviceMetricsOverride", ["width": w, "height": h, "deviceScaleFactor": if w <= 600 => 2 else => 1, "mobile": w <= 600]))

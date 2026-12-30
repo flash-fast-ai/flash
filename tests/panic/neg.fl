@@ -1,0 +1,4 @@
+# panic: integer overflow @ 4:11
+fn main() =>
+    let x: i8 = -128
+    print(-x)

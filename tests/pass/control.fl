@@ -1,0 +1,65 @@
+fn sign(x) =>
+    if x > 0 => ret "positive"
+    if x < 0 => ret "negative"
+    "zero"
+
+fn grade(n) =>
+    if n >= 90 => 'A'
+    else if n >= 80 => 'B'
+    else => 'C'
+
+fn first_square_over(limit: i64): i64 =>
+    mut i = 0
+    while true =>
+        if i * i > limit => ret i
+        i += 1
+
+fn noisy(b, name) =>
+    print("eval", name)
+    b
+
+fn main() =>
+    print(sign(5), sign(-5), sign(0))
+    print(grade(95), grade(85), grade(10))
+    print(first_square_over(50))
+
+    mut total = 0
+    for i in 0..10 =>
+        if i == 3 => continue
+        if i == 6 => break
+        total += i
+    print(total)
+
+    for i in 1..=3 => for j in i..=3 => print("{i},{j}")
+    for i in 5..5 => print("never")
+    for i in 5..=4 => print("never")
+    # `..=` reaches the largest value without overflowing.
+    mut n = 0
+    for i in u8(250)..=255 => n += 1
+    print(n)
+
+    if noisy(false, "a") && noisy(true, "b") => print("no")
+    if noisy(true, "c") || noisy(true, "d") => print("yes")
+
+    let x = if total > 5 =>
+        let y = total * 2
+        y + 1
+    else => 0
+    print(x)
+
+    let shadow = 1
+    if true =>
+        let shadow = "inner"
+        print(shadow)
+    print(shadow)
+
+    let long = 1 +
+        2 +
+            3
+    print(long, add3(
+        1,
+      2,
+        3,
+    ))
+
+fn add3(a, b, c) => a + b + c

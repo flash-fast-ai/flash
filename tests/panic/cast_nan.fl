@@ -1,0 +1,4 @@
+# panic: value does not fit in the target type @ 4:11
+fn main() =>
+    let z = 0.0
+    print(i32(z / z))

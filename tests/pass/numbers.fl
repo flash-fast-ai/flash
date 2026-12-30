@@ -1,0 +1,20 @@
+fn main() =>
+    print(7 / 2, -7 / 2, 7 % 3, -7 % 3)
+    print(7.5 % 2.0, 1.0 / 3.0, 0.1 + 0.2, 1e100, 100.0, -0.0)
+    let zero = 0.0
+    print(1.0 / zero, -1.0 / zero, zero / zero)
+    let nan = zero / zero
+    print(nan == nan, nan != nan, nan < 1.0)
+    let f: f32 = 0.1
+    print(f, f64(f))
+    print(255 & 0x0f | 0b100_0000, 6 ^ 3, ~0, 1 << 10, -16 >> 2)
+    print(a_and_1(6) == 0)
+    let m: i32 = 2147483647
+    print(m +% 1, u8(200) +% 100, u8(3) -% 5, i8(100) *% 3)
+    print(i32(3.99), i32(-3.99), u8(255.9), i64(f32(2.5)))
+    print(u8(i64(255)), i8(-128), u32('A'), f64(7) / 2)
+    let u: u8 = 200
+    print(i64(u) + 100, i32(u), u16(u))
+    print(-(5 - 8), !(1 > 2))
+
+fn a_and_1(x) => x & 1

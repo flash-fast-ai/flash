@@ -1,0 +1,87 @@
+# From nothing to a video: Blender renders a still, Remotion moves the camera
+# over it and adds a title. Prints a summary as JSON; progress goes to stderr.
+#
+#   flash run pipeline.fl -- [project] [out.mp4] [title]
+#
+# Needs Blender 4.2 or later on the PATH, or its path in BLENDER. The project
+# is a folder where this was run:
+#   npm install @remotion/cli remotion react react-dom
+
+let scene = """
+import bpy, sys, json, math
+args = json.loads(sys.argv[sys.argv.index("--") + 1])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+for i in range(args["cubes"]):
+    turn = i / args["cubes"] * math.tau
+    height = 0.6 + 1.4 * (0.5 + 0.5 * math.sin(turn * 3))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(3 * math.cos(turn), 3 * math.sin(turn), height / 2),
+                                    rotation=(0, 0, turn), scale=(0.7, 0.45, height))
+    material = bpy.data.materials.new(f"cube {i}")
+    material.diffuse_color = (0.95, 0.25 + 0.6 * i / args["cubes"], 0.15, 1)
+    bpy.context.object.data.materials.append(material)
+
+bpy.ops.object.camera_add(location=(0, -10, 6), rotation=(1.04, 0, 0))
+scene.camera = bpy.context.object
+render = scene.render
+render.engine = "BLENDER_WORKBENCH"
+scene.display.shading.color_type = "MATERIAL"
+render.film_transparent = True
+render.resolution_x, render.resolution_y = 1280, 720
+render.filepath = args["out"]
+bpy.ops.render.render(write_still=True)
+"""
+
+let component = """
+import React from "react";
+import { AbsoluteFill, Composition, Img, interpolate, registerRoot, staticFile, useCurrentFrame } from "remotion";
+
+const Show = ({ still, title }) => {
+  const frame = useCurrentFrame();
+  const zoom = interpolate(frame, [0, 59], [1, 1.25]);
+  const opacity = interpolate(frame, [10, 25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#101828" }}>
+      <Img src={staticFile(still)} style={{ width: "100%", transform: `scale(${zoom})` }} />
+      <div style={{ position: "absolute", left: 32, bottom: 24, color: "white", font: "700 40px sans-serif", opacity }}>{title}</div>
+    </AbsoluteFill>
+  );
+};
+
+registerRoot(() => (
+  <Composition id="Show" component={Show} width={640} height={360} fps={30} durationInFrames={60} defaultProps={{ still: "", title: "" }} />
+));
+"""
+
+# Runs one step and returns how many seconds it took.
+fn step(name: str, cmd: [str], limit: f64): f64 =>
+    eprint("{name} ...")
+    let started = now()
+    let r = run(cmd, "", limit)
+    if r.code == 127 => panic("{name}: {cmd[0]} was not found")
+    if !r.ok() => panic("{name} failed with code {r.code}:\n{r.out}{r.err}")
+    now() - started
+
+let out = absolute(args().get(1) ?? "pipeline.mp4")
+if !cd(args().get(0) ?? ".") => panic(error())
+let remotion = "node_modules/.bin/remotion"
+if !exists(remotion) =>
+    panic("no Remotion in {cwd()}: run `npm install @remotion/cli remotion react react-dom` there")
+if !run(["mkdir", "-p", "public"]).ok() || !write("flash-show.jsx", component) => panic(error())
+
+let still = "flash-still.png"        # Remotion serves images from public/
+let settings: json = ["out": absolute("public/{still}"), "cubes": 24]
+let blender = [env("BLENDER") ?? "blender", "--quiet", "--background", "--factory-startup",
+    "--python-exit-code", "3", "--python-expr", scene, "--", str(settings)]
+let still_seconds = step("Blender", blender, 120.0)
+
+let props: json = ["still": still, "title": args().get(2) ?? "Blender + Remotion"]
+let render = [remotion, "render", "flash-show.jsx", "Show", out, "--props={props}", "--log=error"]
+let video_seconds = step("Remotion", render, 300.0)
+
+let summary: json = [
+    "still": ["path": settings.out, "seconds": round(still_seconds * 10.0) / 10.0],
+    "video": ["path": out, "frames": 60, "seconds": round(video_seconds * 10.0) / 10.0],
+]
+print(summary)

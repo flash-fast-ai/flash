@@ -1,0 +1,8 @@
+mut count = [:]
+mut slow = 0
+for line in read("data/server.log")!.lines() =>
+    let p = line.split()
+    count[p[3]] += 1
+    slow = max(slow, i64(p[4].replace("ms", "")))
+for code in count.keys().sorted() => print(code, count[code])
+print("slowest", slow)

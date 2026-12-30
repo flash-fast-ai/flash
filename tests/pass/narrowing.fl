@@ -1,0 +1,62 @@
+# After a check, a variable that cannot change is no longer optional.
+struct User: name: str, boss: str?
+
+fn boss(u: User): str =>
+    let b = u.boss
+    if b == none => ret "nobody"
+    b + "/" + str(b.len)
+
+fn add(a: i64?, b: i64?): i64? =>
+    if a == none || b == none => ret none
+    a + b
+
+fn both(a: str?, b: str?): str =>
+    if a != none && b != none => a + b
+    else if a != none => a
+    else if none != b => b
+    else => "-"
+
+fn long(s: str?): bool => s != none && s.len > 2
+fn short(s: str?): bool => s == none || s.len <= 2
+fn each(a: str?, f) =>
+    if a == none => ret 0
+    f(a)
+    f(a + "2")
+    a.len
+fn first(x, other) => if !(x != none) => other else => x
+
+print(boss(User("Ann", none)), boss(User("Bob", "Eve" + str(1))))
+print(add(1, 2), add(1, none), both("a" + str(1), "b"), both("a", none), both(none, "b"), both(none, none))
+print(long("abc"), long("a"), long(none), short("abc"), short(none), first(some("x"), "y"), first(to_i64("z"), 5))
+
+for x in [some("q" + str(1)), none, some("r")] =>
+    if x == none => continue
+    # The operators for optionals still work.
+    let again: str? = x
+    mut copy = x
+    copy += "!"
+    print(x.len, x!, x ?? "none", x == none, x == "r", again, copy, ["{x}"].map(y => y + x))
+    if let y = x => print(y)
+
+let top = to_i64("5")
+if top == none => exit(1)
+let twice = [1, 2].map(n => n * top)
+print(top + 1, twice)
+if top > 1 =>
+    let top = "another"
+    print(top)
+
+# The check on the left protects only what runs because of it.
+let maybe: str? = none
+let sure = maybe != none && maybe.len > 1 || maybe == none
+print(sure, maybe)
+
+print(each("q" + str(1), s => print(s)), each(none, s => print(s)))
+
+# A value that may be none itself.
+let deep = ["a": to_i64("1"), "b": to_i64("b")]
+let b = deep.get("b")
+if b != none => print(b, b ?? 7, b == none)
+let j = json.parse("[1, null]")
+if j == none => exit(1)
+print(j[0], j[1] == none, j.len)

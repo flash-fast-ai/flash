@@ -1,0 +1,14 @@
+namespace p_search
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let n: u64 = 0
+    let out: str = ""
+    for line in std.sys.Fs.read_text(std.sys.Env.arg(0) ?? "")?.lines() {
+        if line.contains("ERROR disk") {
+            n += 1
+            out.push(line)
+            out.push("\n")
+        }
+    }
+    std.sys.Stdio.write_out("$out$n\n")?
+}

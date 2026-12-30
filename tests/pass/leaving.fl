@@ -1,0 +1,25 @@
+# What never returns fits any type.
+fn port(text: str): i64 => to_i64(text) ?? ret -1
+fn must(text: str): i64 => to_i64(text) ?? panic("not a number: {text}")
+fn both(a: str?, b: str?): str =>
+    let x = a ?? b ?? ret "neither"
+    x + (b ?? ret x + " only")
+fn stop(why) => panic(why)
+fn sign(n: i64): str => if n > 0 => "plus" else if n < 0 => "minus" else => stop("zero")
+
+print(port("80"), port("x"), must("7"))
+print(both("a" + str(1), none), both("a", "b" + str(2)), both(none, none))
+print(sign(3), sign(-3))
+
+mut sum = 0
+let held = ["h" + str(1)]
+for w in ["1", "x", "2", "stop", "4"] =>
+    let n = [held[0] + w, str(to_i64(w) ?? (if w == "stop" => break else => continue))]
+    sum += to_i64(n[1]) ?? continue
+print(sum)
+to_i64("5") ?? exit(3)
+let last = if sum == 3 => "three" else => exit(4)
+let words = ["1", "b"].map(w => "n" + str(to_i64(w) ?? ret "no " + w))
+print(last, words)
+let j = json.parse("[]")!
+print(j.name ?? exit(0))

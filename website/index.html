@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLASH language</title>
+<meta name="claude:search" content="Home page of FLASH, a compiled programming language for AI agents. Shows real programs, a race that replays measured run times against Blood, C and Python, token counts, the video a fresh AI made with it, and how to give the language to any AI tool. Bold flash-yellow page with a large lightning bolt. Also: programming language website, landing page.">
+<meta name="description" content="Short like a script, native speed. One program can test a web page, drive a phone, serve an MCP tool or make a narrated 3D video.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://zackion-ai.github.io/">
+<meta property="og:title" content="FLASH: the small, fast language for AI agents"><meta property="og:description" content="Short like a script, native speed. One program can test a web page, drive a phone, serve an MCP tool or make a narrated 3D video.">
+<meta property="og:image" content="https://zackion-ai.github.io/flash.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffdf00'/%3E%3Cpath d='M19 3 7 18h8l-3 11 13-16h-8l5-10z' fill='%23141310'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--y:#ffdf00;--ink:#141310;--paper:#fff;--hot:#e5261f;--soft:#fff6b8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);color-scheme:light;font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,56px)}h2{font-size:clamp(30px,3.6vw,44px)}h3{font-size:19px;margin:0 0 6px}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,18px)}.in{max-width:1240px;margin:auto}
+.yellow{background:var(--y)}.dark{background:var(--ink);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:14px max(5vw,18px);background:var(--y);font-weight:600;position:relative;z-index:2}
+nav b{font-size:22px;font-stretch:112%;font-weight:800;margin-right:auto}nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{position:relative;overflow:hidden;padding-top:clamp(24px,4vw,56px)}
+.hero>svg{position:absolute;right:-4vw;top:-90px;height:calc(100% + 180px);width:58vw;min-width:420px}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hero p{margin:20px 0 26px;font-size:19px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;border:0;font-family:inherit;font-size:16px;cursor:pointer}
+.btn:hover{background:var(--hot)}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+pre{margin:0;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.code{background:var(--ink);color:#f5f1de;padding:22px 24px}.code i{color:#a9a48c;font-style:normal}.code b{color:var(--y);font-weight:600}.code em{color:#ff9d8a;font-style:normal}
+.hero .code{box-shadow:14px 14px 0 rgba(20,19,16,.18)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+.tabs button{min-height:44px;padding:0 16px;font:600 15px Archivo,system-ui,sans-serif;background:#fff;color:var(--ink);border:2px solid var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+.pair{margin-top:18px}.pair figure{margin:0;display:flex;flex-direction:column}.pair figcaption{display:flex;justify-content:space-between;padding:10px 0;font-weight:600}
+.pair .code{flex:1}.pair figure+figure .code{background:#ecebe4;color:var(--ink)}
+.lead{margin-top:14px;font-size:18px}
+.race{margin-top:24px}.lane{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;gap:14px;align-items:center;margin:10px 0;font-weight:600}
+.lane div{height:34px;background:rgba(20,19,16,.1)}.lane span{display:block;height:100%;background:var(--ink);width:0}
+.lane.f span{background:var(--hot)}.lane output{font-variant-numeric:tabular-nums;text-align:right}
+.note{font-size:15px;margin-top:18px}
+.bars{display:grid;gap:14px;margin-top:26px}.bars>div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 16px;align-items:center}
+.bars small{font-size:15px}.bars ul{list-style:none;margin:0;padding:0}.bars li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.bars li::before{content:"";height:12px;width:var(--w);background:var(--c);flex:none}
+.big{display:flex;flex-wrap:wrap;gap:24px 56px;margin-top:26px}.big div{font-size:16px}.big b{display:block;font-size:clamp(44px,6vw,72px);font-stretch:112%;font-weight:800;line-height:1}
+video{width:100%;display:block;background:#000}
+dl{margin:0;display:grid;gap:20px}dt{font-weight:600;font-size:19px}dd{margin:2px 0 0}
+ul.plain{margin:14px 0 0;padding-left:20px;display:grid;gap:8px}
+.cmd{display:flex;gap:10px;align-items:stretch;margin-top:12px}.cmd pre{flex:1;background:var(--ink);color:#fff;padding:13px 16px}.cmd .btn{background:#fff;color:var(--ink);border:2px solid var(--ink)}.cmd .btn:hover{background:var(--soft)}
+footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
+@media(max-width:820px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}.hero>svg{opacity:.55;width:110vw}.pair figure+figure{margin-top:4px}}
+@media(max-width:480px){.lane{grid-template-columns:62px minmax(0,1fr) 78px;gap:8px}.bars>div{grid-template-columns:minmax(0,1fr)}.code{padding:16px}pre{font-size:13px}}
+</style>
+</head>
+<body>
+<nav><b>FLASH</b><a href="#examples">Examples</a><a href="#speed">Speed</a><a href="#film">Video</a><a href="#ai">For your AI</a><a href="#start">Start</a><a href="https://github.com/Zackion-AI/flash">GitHub</a></nav>
+
+<header class="band yellow hero">
+<svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path d="M420 0 170 470h170L230 900 560 350H370L540 0z" fill="#e5b800"/>
+<path d="M385 0 135 455h170L195 885 525 335H335L505 0z" fill="#fff"/>
+<path d="M505 0 335 335h190L195 885l22-85 252-428H272L455 0z" fill="#fff6b8"/>
+</svg>
+<div class="in"><div>
+<h1>The small, fast language for AI agents</h1>
+<p>FLASH programs are short like scripts and run as native code. One program can test a web page, drive a phone, serve an MCP tool, work through data or make a narrated 3D video.</p>
+<a class="btn" href="#start">Get started</a>
+</div>
+<pre class="code"><code><i># The three best customers, from a JSON file</i>
+<b>mut</b> totals = [:]
+<b>for</b> o <b>in</b> json.parse(read(<em>"orders.json"</em>)!)! =>
+    <b>if</b> o.paid => totals[o.customer] += o.price * o.qty
+
+<b>for</b> n <b>in</b> totals.keys().sorted(n => -totals[n])[..3] =>
+    print(<em>"{n}: {totals[n]:.2f}"</em>)</code></pre>
+</div></header>
+
+<section class="band dark" id="film"><div class="in">
+<h2>Made by FLASH, from one file</h2>
+<p class="lead" style="margin-bottom:26px">Letters, lightning, planets, screens, light and voice. No video editor: only a browser and ffmpeg.</p>
+<video controls preload="metadata" src="flash.mp4" poster="flash.jpg" style="aspect-ratio:16/9"></video>
+</div></section>
+
+<section class="band" id="examples"><div class="in">
+<h2>Same job, fewer tokens</h2>
+<p class="lead">Every pair is a complete program with the same output. Tokens are what an AI has to write.</p>
+<div class="tabs" id="tabs"></div>
+<div class="two pair" id="pair"></div>
+<div class="bars" id="tokens"></div>
+<p class="note" id="tokennote"></p>
+</div></section>
+
+<section class="band yellow" id="speed"><div class="in">
+<h2>Watch the measured times race</h2>
+<p class="lead">Tests from Blood’s website, repeated on one Apple M3 Max. Bars replay the real times, slowed down so you can see them. Shorter is better.</p>
+<div class="tabs" id="tests"></div>
+<div class="race" id="race" aria-live="off"></div>
+<p class="note" id="verdict"></p>
+<p class="note">FLASH keeps its safety checks for number overflow and list positions in all of these; C has none. Blood’s own programs were used for Flipping, Mandelbrot, Planets, Matrix norm and Trees; we wrote the others for both. Times within 2% of each other are level: Planets, Mandelbrot and Reading numbers.</p>
+</div></section>
+
+<section class="band dark" id="video"><div class="in two" style="align-items:center">
+<div><h2>An AI made this in one file</h2>
+<p class="lead" id="videotext"></p></div>
+<video controls preload="metadata" src="video.mp4" poster="video.jpg"></video>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>What one program can reach</h2></div>
+<dl>
+<div><dt>Web pages</dt><dd>Fill, tap, read and take pictures in a real browser. It waits by itself.</dd></div>
+<div><dt>Android and iOS</dt><dd>The same functions for emulators and simulators. Tested there; not yet on physical phones.</dd></div>
+<div><dt>Blender, Remotion, HyperFrames and any command</dt><dd>Start programs, talk to them, set time limits.</dd></div>
+<div><dt>MCP</dt><dd>Use a server, or write one in two lines.</dd></div>
+<div><dt>Video</dt><dd>3D, voice, captions and music, to an MP4 file.</dd></div>
+<div><dt>JSON, text, files, HTTP</dt><dd>Built in. Nothing to install or import.</dd></div>
+</dl></div></section>
+
+<section class="band yellow" id="ai"><div class="in two">
+<div><h2>Give it to any AI</h2>
+<p class="lead">The whole language fits in a short guide that ships inside the program. One command puts it where Claude, Codex, Cursor, Gemini and Copilot look for skills.</p>
+<div class="big" id="guide"></div></div>
+<div>
+<h3>As a skill</h3><div class="cmd"><pre>flash skill install</pre><button class="btn" data-copy="flash skill install" id="c1">Copy</button></div>
+<h3 style="margin-top:26px">As an MCP server</h3><div class="cmd"><pre>claude mcp add flash -- flash mcp</pre><button class="btn" data-copy="claude mcp add flash -- flash mcp" id="c2">Copy</button></div>
+<h3 style="margin-top:26px">For an AI with neither</h3><div class="cmd"><pre>flash skill</pre><button class="btn" data-copy="flash skill" id="c3">Copy</button></div>
+<p class="note">Prints the guide, to paste into any chat. When a program has a mistake, <code>flash fix</code> repairs what it can, including habits from Python and JavaScript.</p>
+</div></div></section>
+
+<section class="band"><div class="in two">
+<div><h2>What it cannot do yet</h2>
+<ul class="plain">
+<li>No threads, enums, <code>match</code> or programs of several files.</li>
+<li>No compression, image formats or WebAssembly. Blood has these.</li>
+<li>Tested on macOS with Apple silicon and on Linux. Not on Windows, and not on physical phones.</li>
+<li>Every AI already knows Python. FLASH has to be read first, once in a session.</li>
+</ul></div>
+<div id="start"><h2>Start</h2>
+<p class="lead">Version 0.2 is early and is built from source with Rust and clang. <a href="https://github.com/Zackion-AI/flash">See it on GitHub</a>.</p>
+<div class="cmd"><pre>git clone https://github.com/Zackion-AI/flash
+cd flash
+cargo install --path cli
+flash run examples/hello.fl</pre></div></div>
+</div></section>
+<footer class="band dark" style="padding-block:28px"><b>FLASH 0.2</b><span>Apache-2.0 with the LLVM exception</span><span id="date"></span></footer>
+
+<script>
+{
+const D = /*DATA*/{"programs": [{"name": "Test a web page", "flash": "let p = web.open(\"data/login.html\")!\np.fill(\"Email\", \"ann@example.com\")\np.fill(\"Password\", \"secret\")\np.tap(\"Sign in\")\nprint(p.see(\"Welcome\")!.text)\np.shot(\"out/web.png\")\np.close()", "python": "from pathlib import Path\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch(channel=\"chrome\")\n    page = browser.new_page()\n    page.goto(Path(\"data/login.html\").resolve().as_uri())\n    page.get_by_label(\"Email\").fill(\"ann@example.com\")\n    page.get_by_label(\"Password\").fill(\"secret\")\n    page.get_by_role(\"button\", name=\"Sign in\").click()\n    heading = page.get_by_text(\"Welcome\")\n    heading.wait_for()\n    print(heading.inner_text())\n    page.screenshot(path=\"out/web.png\")\n    browser.close()", "tokens": [56, 131]}, {"name": "Write an MCP server", "flash": "fn handle(name, a) => a.a + a.b\nmcp.serve(\"calc\", [tool(\"add\", \"Add two numbers\", [\"a\": \"number\", \"b\": \"number\"])], handle)", "python": "from mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"calc\")\n\n@mcp.tool()\ndef add(a: float, b: float) -> str:\n    \"\"\"Add two numbers\"\"\"\n    return str(a + b)\n\nmcp.run()", "tokens": [45, 55]}, {"name": "Best customers", "flash": "mut totals = [:]\nfor o in json.parse(read(\"data/orders.json\")!)! =>\n    if o.paid => totals[o.customer] += o.price * o.qty\nfor n in totals.keys().sorted(n => -totals[n])[..3] => print(\"{n}: {totals[n]:.2f}\")", "python": "import json\nfrom collections import defaultdict\n\nwith open(\"data/orders.json\") as f:\n    orders = json.load(f)\ntotals = defaultdict(float)\nfor o in orders:\n    if o[\"paid\"]:\n        totals[o[\"customer\"]] += o[\"price\"] * o[\"qty\"]\nfor name, total in sorted(totals.items(), key=lambda t: -t[1])[:3]:\n    print(f\"{name}: {total:.2f}\")", "tokens": [67, 93]}, {"name": "Use an MCP server", "flash": "let m = mcp.open([\"python3\", \"mcp_server.py\"])!\nfor t in m.tools()! => print(t.name, t.description)\nprint(m.call(\"add\", [\"a\": 2, \"b\": 3])!.text())\nm.close()", "python": "import asyncio\nfrom mcp import ClientSession, StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nasync def main():\n    params = StdioServerParameters(command=\"python3\", args=[\"mcp_server.py\"])\n    async with stdio_client(params) as (read, write):\n        async with ClientSession(read, write) as session:\n            await session.initialize()\n            for t in (await session.list_tools()).tools:\n                print(t.name, t.description)\n            result = await session.call_tool(\"add\", {\"a\": 2, \"b\": 3})\n            print(result.content[0].text)\n\nasyncio.run(main())", "tokens": [56, 136]}, {"name": "Read a log", "flash": "mut count = [:]\nmut slow = 0\nfor line in read(\"data/server.log\")!.lines() =>\n    let p = line.split()\n    count[p[3]] += 1\n    slow = max(slow, i64(p[4].replace(\"ms\", \"\")))\nfor code in count.keys().sorted() => print(code, count[code])\nprint(\"slowest\", slow)", "python": "from collections import Counter\n\ncount = Counter()\nslow = 0\nwith open(\"data/server.log\") as f:\n    for line in f:\n        _, _, _, code, ms = line.split()\n        count[code] += 1\n        slow = max(slow, int(ms.removesuffix(\"ms\")))\nfor code in sorted(count):\n    print(code, count[code])\nprint(\"slowest\", slow)", "tokens": [83, 86]}], "tokens": [["Best customers", 67, 93, 210], ["Read a log", 83, 86, 185], ["Run commands", 66, 86, 165], ["Test a web page", 56, 131, null], ["Use an MCP server", 56, 136, 432], ["Write an MCP server", 45, 55, 325], ["Count primes", 58, 59, 109]], "tokenNote": "All seven: 431 tokens in FLASH, 646 in Python. The six that exist in Blood: 375 in FLASH, 1426 in Blood, which has no browser control. Counted with OpenAI’s o200k_base; we wrote the tasks.", "race": [{"name": "Flipping", "what": "Every order of ten numbers, turned over again and again.", "ms": {"FLASH": 145.3, "Blood": 149.2, "C": 175.5, "Python": 2934}}, {"name": "Log search", "what": "Finds the lines with a text in a 45 MB log.", "ms": {"FLASH": 27.7, "Blood": 70.9, "Python": 91.6}}, {"name": "Mandelbrot", "what": "A picture of 4,000 by 4,000 points.", "ms": {"FLASH": 684.8, "Blood": 683.2, "C": 680.5, "Python": 61124}}, {"name": "Planets", "what": "Five planets, five million steps.", "ms": {"FLASH": 118.1, "Blood": 118.8, "C": 117.9, "Python": 12484}}, {"name": "Matrix norm", "what": "Floating-point arithmetic on a matrix that is never stored.", "ms": {"FLASH": 76.0, "Blood": 166.5, "C": 167.6, "Python": 25630}}, {"name": "Trees", "what": "Builds and drops millions of small objects.", "ms": {"FLASH": 79.8, "Blood": 94.1, "C": 247.9, "Python": 922.2}}, {"name": "JSON", "what": "Reads 17 MB of JSON and adds up a part of it.", "ms": {"FLASH": 21.3, "Blood": 22.0, "Python": 171.6}}, {"name": "Patterns", "what": "All matches of a regular expression in that log.", "ms": {"FLASH": 27.3, "Blood": 30.1, "Python": 278.4}}, {"name": "Reading numbers", "what": "Two million numbers from text.", "ms": {"FLASH": 44.5, "Blood": 45.0, "Python": 521.4}}], "guide": [["1,234", "tokens to learn FLASH"], ["5,836", "tokens for Blood’s guide"]], "video": "A fresh AI that had never seen FLASH read the guide and made this narrated video in about 8 minutes, from a program of 4,301 tokens. The same job in Python took another fresh AI about 10 minutes and 11,938 tokens of code. This copy was drawn again after we fixed a glare on the sea that the AI had reported.", "date": "Measured December 2026"}/*END*/;
+const $ = i => document.getElementById(i);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tabs = (box, names, pick) => {
+  box.innerHTML = names.map((n, i) => `<button id="${box.id}${i}" aria-pressed="false">${n}</button>`).join('');
+  const show = i => { [...box.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); pick(i); };
+  [...box.children].forEach((b, i) => b.addEventListener('click', () => show(i)));
+  show(0);
+};
+tabs($('tabs'), D.programs.map(p => p.name), i => {
+  const p = D.programs[i];
+  $('pair').innerHTML = [['FLASH', p.flash, p.tokens[0]], ['Python', p.python, p.tokens[1]]].map(([l, c, n]) =>
+    `<figure><figcaption><span>${l}</span><span>${n} tokens</span></figcaption><pre class="code"><code>${esc(c)}</code></pre></figure>`).join('');
+});
+const top = Math.max(...D.tokens.flatMap(t => t.slice(1).map(n => n || 0)));
+$('tokens').innerHTML = D.tokens.map(([n, ...v]) => `<div><small>${n}</small><ul>${[['FLASH','#e5261f'],['Python','#141310'],['Blood','#b5b09a']].map(([l, c], i) =>
+  v[i] ? `<li style="--w:${v[i] / top * 68}%;--c:${c}">${l} ${v[i]}</li>` : '').join('')}</ul></div>`).join('');
+$('tokennote').textContent = D.tokenNote;
+$('guide').innerHTML = D.guide.map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
+$('videotext').textContent = D.video;
+$('date').textContent = D.date;
+let run = 0;
+tabs($('tests'), D.race.map(r => r.name), i => {
+  const r = D.race[i], me = ++run, langs = Object.entries(r.ms), max = Math.max(...langs.map(l => l[1]));
+  const near = langs.filter(l => l[1] < max / 6).length > 1, end = near ? Math.max(...langs.filter(l => l[1] < max / 6).map(l => l[1])) * 1.35 : max;
+  $('race').innerHTML = langs.map(([l]) => `<div class="lane ${l === 'FLASH' ? 'f' : ''}"><b>${l}</b><div><span></span></div><output></output></div>`).join('');
+  $('verdict').textContent = r.what + (near ? ' The longest bar is cut off; its time is right.' : '');
+  const bars = [...$('race').querySelectorAll('span')], outs = [...$('race').querySelectorAll('output')];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, start = performance.now();
+  const text = ms => ms >= 10000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms).toLocaleString('en') + ' ms';
+  const draw = k => langs.forEach(([, ms], j) => {
+    const now = Math.min(ms, k * end);
+    bars[j].style.width = now / end * 100 + '%';
+    outs[j].textContent = text(k >= 1 ? ms : now);
+  });
+  const step = at => { if (me !== run) return; const k = calm ? 1 : Math.min(1, (at - start) / 1600); draw(k); if (k < 1) requestAnimationFrame(step); };
+  draw(1);
+  requestAnimationFrame(step);
+});
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; }
+  setTimeout(() => b.textContent = 'Copy', 1500);
+}));
+}
+</script>
+</body>
+</html>

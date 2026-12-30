@@ -1,0 +1,2 @@
+fn handle(name, a) => a.a + a.b
+mcp.serve("calc", [tool("add", "Add two numbers", ["a": "number", "b": "number"])], handle)

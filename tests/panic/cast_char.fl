@@ -1,0 +1,3 @@
+# panic: value does not fit in the target type @ 3:7
+let code = 0xD800
+print(char(code))

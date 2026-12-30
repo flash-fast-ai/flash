@@ -1,0 +1,26 @@
+# Objects read from one text may share their keys; changes stay apart.
+let rows = json.parse("""[{"a": 1, "b": [1, 2]}, {"a": 2, "b": [3]}, {"b": 0, "a": 3}, {"a": 4, "a": 5}]""")!
+mut one = rows[0]
+one.c = "new"
+one.b[0] = 9
+print(rows)
+print(one)
+mut all = rows
+all[1].a = "x"
+all[1].d = none
+print(all[1], rows[1])
+let k = rows[0].keys()
+for key, v in rows[0] => print(key, v)
+print(k, rows[1].keys())
+# Text in json is the same value as other text.
+mut t = json.parse("""["long text without escapes", "with \"escapes\" \u00e9\ud83d\ude00", ""]""")!
+let s = str(t[0])
+t[0] = 1
+print(s, t)
+mut words: [str] = []
+for w in t => words.push(str(w))
+print(words)
+# Numbers at the ends of the range, and exactly between two.
+for n in ["4.9e-324", "2.4703282292062327e-324", "2.2250738585072011e-308", "1.7976931348623157e308", "1e400", "9007199254740993", "9007199254740993.0", "123456789012345678901234567890", "0.000000000000000000000000000001234", "-0.0", "1e23"] =>
+    print(n, to_f64(n)!, json.parse(n)!)
+print(to_i64("-9223372036854775808")!, to_i64("9223372036854775808"), to_i64("+7")!, to_i64("1.0"))

@@ -1,0 +1,4 @@
+# error: E0301 @ 3:5
+fn show(x: i64?) =>
+    print(x?)
+show(1)

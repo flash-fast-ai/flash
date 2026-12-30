@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["compiler", "cli"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0 WITH LLVM-exception"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

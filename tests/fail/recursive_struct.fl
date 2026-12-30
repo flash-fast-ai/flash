@@ -1,0 +1,4 @@
+# error: E0204 @ 2:8
+struct A: b: B
+struct B: a: A
+fn main() => print(1)

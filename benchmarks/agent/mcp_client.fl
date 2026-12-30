@@ -1,0 +1,4 @@
+let m = mcp.open(["python3", "mcp_server.py"])!
+for t in m.tools()! => print(t.name, t.description)
+print(m.call("add", ["a": 2, "b": 3])!.text())
+m.close()

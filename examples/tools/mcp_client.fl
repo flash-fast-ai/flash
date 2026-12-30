@@ -1,0 +1,27 @@
+# Lists the tools of an MCP server and calls some of them.
+#
+#   flash run mcp_client.fl -- [command of the server ...]
+#
+# Without arguments it needs `npx`, which fetches the reference server.
+
+mut server = args()
+if server.len == 0 => server = ["npx", "-y", "@modelcontextprotocol/server-everything", "stdio"]
+
+let started = now()
+let m = if let p = mcp.open(server) => p else => panic("cannot start {server.join(" ")}: {error()}")
+print("protocol {m.mcp}, connected in {fixed(now() - started, 2)} s")
+
+let tools = m.tools()!
+print("{tools.len} tools: {tools.map(t => str(t.name)).join(", ")}")
+
+# Calls a tool if the server has it, for at most 30 seconds.
+fn try_tool(m, tools, name, input: json) =>
+    if tools.any(t => t.name == name) =>
+        if let result = m.call(name, input, 30.0) => print("{name}: {result.text()}")
+        else => print("{name} failed: {error()}")
+
+try_tool(m, tools, "echo", ["message": "hello from FLASH"])
+try_tool(m, tools, "get-sum", ["a": 2, "b": 40])
+try_tool(m, tools, "add", ["a": 2, "b": 40])
+try_tool(m, tools, "echo", [:])                  # a wrong call, to see the error
+print("server ended with code {m.close()}")

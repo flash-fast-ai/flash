@@ -1,0 +1,14 @@
+struct Tree: left, right: [Tree]
+fn make(d: i64): Tree => if d == 0 => Tree([], []) else => Tree([make(d - 1)], [make(d - 1)])
+fn count(t: Tree): i64 => if t.left.len == 0 => 1 else => 1 + count(t.left[0]) + count(t.right[0])
+
+let n = max(6, to_i64(args().first(a => true) ?? "16")!)
+print("stretch tree of depth {n + 1}\t check: {count(make(n + 1))}")
+let long = make(n)
+for k in 0..=(n - 4) / 2 =>
+    let d = 4 + k * 2
+    let times = 1 << (n - d + 4)
+    mut sum = 0
+    for i in 0..times => sum += count(make(d))
+    print("{times}\t trees of depth {d}\t check: {sum}")
+print("long lived tree of depth {n}\t check: {count(long)}")

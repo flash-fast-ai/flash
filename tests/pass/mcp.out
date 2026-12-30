@@ -1,0 +1,19 @@
+["a","note"]
+true
+missing argument: note
+argument a must be a number
+argument note must be a string
+missing argument: a
+true
+true
+true
+argument n must be an integer
+argument n must be an integer
+argument n must be an integer
+argument b must be a boolean
+argument l must be an array
+argument o must be an object
+argument x must be a number
+true no answer in time 0
+true no answer in time true
+true tools/call: broken

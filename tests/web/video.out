@@ -1,0 +1,16 @@
+true true
+false scene 1, at 0.10 s: too early
+false there is no scene 2; the video has 1
+scene 1, at 0.00 s: ran
+true
+true the video has no scenes
+true the width and height of a video must be even, not 321 x 180
+no paint or picture x
+scene 1, at 0.00 s: 0.5,0.5,1,0,0
+scene 1, at 0.43 s: true
+scene 1, at 0.40 s: 2,0,0 0.0,0.0,-2.0 0.161 0.40
+scene 1, at 0.00 s: no surface wool; there are bands, rock, fire, land, earth, clouds, dust, marble, wood
+{"seconds":3.0,"scenes":[{"seconds":1.0,"said":[]},{"seconds":2.0,"said":[]}]} true
+scene 1, at 0.00 s: bal is not defined
+scene 1: Unexpected end of input
+15 0.5

@@ -1,0 +1,25 @@
+mut count = [:]
+for w in "a b a c b a".split(" ") => count[w] += 1
+print(count, count["a"], count.len)
+let copy = count
+count["z"] = 9
+print(count.remove("a"), count.remove("a"), count)
+print(copy, copy == count, copy == ["c": 1, "b": 2, "a": 3])
+for k, v in count => print(k, v)
+for k in count => print(k)
+print(count.contains("z"), count.get("z"), count.get("a"), count.get("a") ?? 0)
+print(count.keys().sorted(), count.values().sum())
+
+mut groups: [i64: [str]] = [:]
+for w in ["hi", "yo", "hey"] => groups[w.len].push(w)
+print(groups)
+let nothing: [str: i64] = [:]
+print(nothing, nothing.len)
+
+mut big: [i64: i64] = [:]
+for i in 0..10000 => big[i * 7] = i
+for i in 0..10000 => if i % 3 != 0 => big.remove(i * 7)
+mut sum = 0
+for k, v in big => sum += k - v
+print(big.len, sum, big[21], big.contains(7))
+print(['a': true], [true: 'x'])

@@ -1,0 +1,24 @@
+# Working folder, environment and time limits of other programs.
+let start = cwd()
+assert(cd("/") && cwd() == "/")
+print(run(["pwd"]).out.trim())
+print(cd("/no/such/folder"), error())
+assert(cd(start) && cwd() == start)
+print(absolute("a/b") == "{start}/a/b", absolute("/c"))
+set_env("FLASH_TEST_VALUE", "a b")
+print(env("FLASH_TEST_VALUE")!, sh("echo $FLASH_TEST_VALUE").out.trim())
+
+print(run(["cat"], "in time", 20.0).out, run(["/no/such/program"], "", 1.0).code)
+# The program it started is stopped too, so its output pipe does not hold us.
+let before = now()
+let late = run(["/bin/sh", "-c", "echo begun; sleep 30; echo never"], "", 0.3)
+print(late.code, late.out.trim(), late.err, now() - before < 10.0)
+# So is one that closed its output, or that ignores the request to stop.
+print(run(["/bin/sh", "-c", "exec >&- 2>&-; sleep 30"], "", 0.2).code)
+print(run(["/bin/sh", "-c", "trap '' TERM; echo stubborn; sleep 30; sleep 30"], "", 0.2).out.trim())
+# Closing a program that does not end stops what it started: this helper too.
+let p = spawn(["/bin/sh", "-c", "sleep 31 & echo $!; wait"])!
+let helper = p.recv(5.0)!
+let code = p.close()
+sleep(0.2)
+print(code, run(["kill", "-0", helper]).ok())

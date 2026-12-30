@@ -1,0 +1,7 @@
+[package]
+name = "flashc"
+description = "The FLASH compiler library: source text to native code"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true

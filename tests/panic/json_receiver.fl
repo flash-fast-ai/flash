@@ -1,0 +1,3 @@
+# panic: expected text, found a list (at o.tags) @ 3:7
+let o: json = ["tags": ["a"]]
+print(o.tags.find("a"))

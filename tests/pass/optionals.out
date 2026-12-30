@@ -1,0 +1,13 @@
+User(name: "bob", email: none) none
+ann ann@x.org
+nobody
+3 none none 5
+-1 true true true
+hello 9
+42 none 2.5 "4x" is not an integer
+20
+10
+5
+false 8 1000.0
+["ann", "bob"]
+1 none

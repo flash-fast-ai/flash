@@ -1,0 +1,4 @@
+# panic: expected a bool, found a number (at o.n) @ 4:4
+let o: json = ["n": 1]
+if o.none => print("no")
+if o.n => print("yes")

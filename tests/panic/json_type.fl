@@ -1,0 +1,3 @@
+# panic: expected an integer, found text (at j.a) @ 3:7
+let j: json = ["a": "x"]
+print(i64(j.a))

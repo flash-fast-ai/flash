@@ -1,0 +1,25 @@
+true false
+["2026-12-30", "2026", "12", "30"]
+["none"]
+disk 91
+[["a1", "a", "1"], ["b22", "b", "22"], ["c", "c", ""]]
+Smith, John (John Smith) $1 $
+["a", "b", "c"] ["a", "1", "b"]
+["one", "two"] [""] []
+["<a><b>"] ["<a>"]
+["a"] ["aaa"] ["aa"]
+["a", "a", ""] ["b", ""]
+["ab", "a"]
+[[""], ["x"], [""], [""]] -a-b-c- ["", "a", "b", ""]
+2 false true
+1 1
+true true false
+none true
+[["x-1_y"], ["]"]] a\b\c
+true true ["k=v", "k", "v"]
+true true
+[["n"], ["é"], ["日"], ["😀"]] ["日本語"] naive
+false true 100000
+false 100000
+100
+["42"]

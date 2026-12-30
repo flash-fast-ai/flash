@@ -1,0 +1,2 @@
+# panic: out of cheese @ 2:1
+panic("out of {"cheese"}")

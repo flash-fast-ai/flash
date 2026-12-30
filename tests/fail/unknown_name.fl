@@ -1,0 +1,4 @@
+# error: E0201 @ 4:11
+fn main() =>
+    let count = 1
+    print(cuont)

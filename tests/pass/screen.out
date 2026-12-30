@@ -1,0 +1,15 @@
+true no such app
+true
+Thanks 5
+false swipe goes up, down, left or right, not "sideways"
+true no "Nothing" on the screen after 0.0 seconds; it shows ["Name","Send","Send it now","Locked","Thanks"]
+false "Locked" is disabled
+{"method":"open","params":{"app":"missing.app"}}
+{"method":"open","params":{"app":"com.example.app"}}
+{"method":"tap","params":{"x":50,"y":100,"text":"Name","id":"name"}}
+{"method":"clear","params":{}}
+{"method":"type","params":{"text":"Åse \"1\""}}
+{"method":"tap","params":{"x":50,"y":300,"text":"Send","id":"go"}}
+{"method":"swipe","params":{"x":50.0,"y":600.0,"to_x":50.0,"to_y":200.0,"seconds":0.2}}
+{"method":"key","params":{"name":"back"}}
+{"method":"open","params":{"url":"https://example.com"}}

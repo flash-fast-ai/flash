@@ -1,0 +1,4 @@
+# error: E0301 @ 3:18
+fn main() =>
+    let x: i64 = "a"
+    print(x)

@@ -1,0 +1,14 @@
+namespace p_floats
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let n: u64 = 0
+    let sum: f64 = 0.0
+    for line in std.sys.Fs.read_text(std.sys.Env.arg(0) ?? "")?.lines() {
+        let x = std.num.parse_f64(line)?
+        if x.abs() < 1000.0 {
+            n += 1
+            sum += x
+        }
+    }
+    std.sys.Stdio.write_out("$n ${std.text.fmt_f64_fixed(sum, 6)}\n")?
+}

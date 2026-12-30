@@ -1,0 +1,3 @@
+# panic: index 0 is out of range, length 0 @ 3:7
+let xs: [i64] = []
+print(xs.max())

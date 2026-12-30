@@ -1,0 +1,4 @@
+# error: E0307 @ 4:3
+mut o: json = ["a": 1]
+let k: json = "a"
+o[k] = 2

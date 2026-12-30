@@ -1,0 +1,3 @@
+# panic: expected two numbers or two texts, found a number and null (at o.n + o.m) @ 3:11
+let o: json = ["n": 1]
+print(o.n + o.m)
